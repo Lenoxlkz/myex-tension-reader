@@ -51,6 +51,13 @@ def _meta(meta: dict, overrides: dict) -> dict:
     for key, value in overrides.items():
         if value not in (None, ""):
             meta[key] = value
+    if meta.get("versionCode") is not None and "versionCode" not in overrides:
+        # El versionCode propio (1, 2...) no es el del APK: Mihon
+        # codifica la librería en él (1.6.2 -> 106002). Sin override
+        # del APK recién compilado, se deriva del versionName.
+        parts = str(meta.get("versionName", "")).split(".")
+        if len(parts) == 3 and all(x.isdigit() for x in parts):
+            meta["versionCode"] = int(parts[0]) * 100000 + int(parts[1]) * 1000 + int(parts[2])
     required = ("name", "lang", "package", "baseUrl", "versionCode", "versionName", "apk")
     missing = [k for k in required if meta.get(k) in (None, "")]
     if missing:
@@ -121,7 +128,8 @@ def collect(root: pathlib.Path, include_unpublished: bool) -> list:
 
 
 def write_store(root: pathlib.Path, store_dir: pathlib.Path, base_url: str,
-                fingerprint: str, overrides: dict, icon: bool = False) -> list:
+                fingerprint: str, overrides: dict, icon: bool = False,
+                apk_package: str | None = None) -> list:
     fingerprint = fingerprint.replace(":", "").strip().lower()
     if not re.fullmatch(r"[0-9a-f]{64}", fingerprint):
         raise SystemExit("fingerprint inválido: debe ser SHA-256 hex de 64 caracteres")
@@ -130,7 +138,14 @@ def write_store(root: pathlib.Path, store_dir: pathlib.Path, base_url: str,
     if not metas:
         raise SystemExit("Sin extensiones publish:true; no se publica una tienda vacía")
     store_dir.mkdir(parents=True, exist_ok=True)
-    legacy = [index_entry(m, overrides) for m in metas]
+    # Los overrides describen el APK recién compilado: solo aplican a
+    # su paquete, nunca a las demás extensiones ya publicadas.
+    def for_meta(m: dict) -> dict:
+        if apk_package and m.get("package") != apk_package:
+            return {}
+        return overrides
+
+    legacy = [index_entry(m, for_meta(m)) for m in metas]
     store = {
         "name": STORE_NAME,
         "badgeLabel": STORE_SHORT_NAME,
@@ -138,7 +153,10 @@ def write_store(root: pathlib.Path, store_dir: pathlib.Path, base_url: str,
         "contact": {"website": WEBSITE, "discord": None},
         "extensionListUrl": None,
         "extensionList": {
-            "extensions": [store_entry(m, base_url, overrides, icon) for m in metas]
+            "extensions": [
+                store_entry(m, base_url, for_meta(m), icon)
+                for m in metas
+            ]
         },
     }
     repo = {
@@ -173,6 +191,8 @@ def main() -> None:
                     help="versionCode real leído del APK firmado")
     ap.add_argument("--apk-version-name", help="versionName real leído del APK firmado")
     ap.add_argument("--apk-name", help="nombre de archivo del APK publicado")
+    ap.add_argument("--apk-package",
+                    help="paquete del APK compilado; los overrides solo le aplican a él")
     ap.add_argument("--icon", action="store_true",
                     help="incluir iconUrl (el workflow extrae icon/<pkg>.png del APK)")
     args = ap.parse_args()
@@ -186,7 +206,8 @@ def main() -> None:
             "apk": args.apk_name,
         }
         entries = write_store(root, pathlib.Path(args.store_dir), args.base_url,
-                              args.fingerprint, overrides, args.icon)
+                              args.fingerprint, overrides, args.icon,
+                              apk_package=args.apk_package)
         print(f"Tienda con {len(entries)} extensión(es) -> {args.store_dir}")
         return
     if not args.out:

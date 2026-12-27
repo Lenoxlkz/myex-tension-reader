@@ -75,7 +75,7 @@ jobs:
             --fingerprint "$FINGERPRINT" \
             --apk-version-code "$CODE" \
             --apk-version-name "$VNAME" \
-            --apk-name "$APK_NAME" $ICON_FLAG
+            --apk-name "$APK_NAME" --apk-package "$PKG" $ICON_FLAG
           echo "APK=$APK_NAME versionCode=$CODE versionName=$VNAME"
       - name: Publicar tienda en la rama repo
         run: |

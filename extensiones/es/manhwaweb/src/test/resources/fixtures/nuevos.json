@@ -1,0 +1,40 @@
+{
+ "top": {
+  "manhwas_esp": [
+   {
+    "link": "/manhwa/Milp_Hunter_from_another_world_1687782626618",
+    "_status": "publicandose",
+    "caps": 136,
+    "imagen": "https://img1mw.xyz/manhwas/Milp_Hunter_from_another_world_1687782626618/cover_1789059068123olqraqca.webp",
+    "name": "Cazador de Milfs de Otro Mundo",
+    "numero": 37345
+   },
+   {
+    "link": "/manhwa/men_are_rare_1750766605769",
+    "_status": "publicandose",
+    "caps": 67,
+    "imagen": "https://img2mw.xyz/manhwas/men_are_rare_1750766605769/cover_1787697729040bcas9aj1.webp",
+    "name": "Escasez de Hombres",
+    "numero": 29280
+   }
+  ],
+  "manhwas_raw": [
+   {
+    "link": "/manga/comic-el-men-de-la-venzanza_1694253402800",
+    "_status": "publicandose",
+    "caps": 180,
+    "imagen": "https://img1mw.xyz/manhwas/comic-el-men-de-la-venzanza_1694253402800/cover_1787860931264i5bk8737.webp",
+    "name": "La Venganza del Sabueso de Sangre de Hierro",
+    "numero": 47734
+   },
+   {
+    "link": "/manga/la-vida-despues-de-la-muerte_1696084388227",
+    "_status": "publicandose",
+    "caps": 263,
+    "imagen": "https://img1mw.xyz/manhwas/la-vida-despues-de-la-muerte_1696084388227/cover_1782710529069bm5qbmhx.webp",
+    "name": "La Vida Despues de la Muerte",
+    "numero": 45747
+   }
+  ]
+ }
+}

@@ -216,6 +216,35 @@ class PipelineTest(unittest.TestCase):
             legacy = json.loads((store / "index.min.json").read_text(encoding="utf-8"))
             self.assertEqual(legacy[0]["code"], 106002)
 
+    def test_tienda_overrides_solo_para_el_paquete_publicado(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for folder, name, pkg, version in (
+                ("olympus", "Olympus", "eu.kanade.tachiyomi.extension.es.olympus", "1.6.2"),
+                ("manhwaweb", "ManhwaWeb", "eu.kanade.tachiyomi.extension.es.manhwaweb", "1.6.1"),
+            ):
+                ext = root / "extensiones/es" / folder
+                ext.mkdir(parents=True)
+                (ext / "extension.json").write_text(json.dumps({
+                    "name": name, "lang": "es", "publish": True, "package": pkg,
+                    "baseUrl": "https://example.com", "versionCode": 1,
+                    "versionName": version, "contentWarning": "MIXED",
+                    "apk": f"tachiyomi-es.{folder}-v{version}-release.apk",
+                }), encoding="utf-8")
+            store = root / "store"
+            index.write_store(
+                root, store, "https://example.com/repo", "a" * 64,
+                {"versionCode": 106001, "versionName": "1.6.1",
+                 "apk": "tachiyomi-es.manhwaweb-v1.6.1-release.apk"},
+                apk_package="eu.kanade.tachiyomi.extension.es.manhwaweb",
+            )
+            legacy = json.loads((store / "index.min.json").read_text(encoding="utf-8"))
+            by_pkg = {e["pkg"]: e for e in legacy}
+            self.assertEqual(by_pkg["eu.kanade.tachiyomi.extension.es.manhwaweb"]["code"], 106001)
+            olympus = by_pkg["eu.kanade.tachiyomi.extension.es.olympus"]
+            self.assertEqual(olympus["code"], 106002)
+            self.assertEqual(olympus["apk"], "tachiyomi-es.olympus-v1.6.2-release.apk")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

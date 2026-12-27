@@ -1,0 +1,67 @@
+{
+ "_id": "jujutsu-kaisen-sousen_1789616390946",
+ "real_id": "jujutsu-kaisen-sousen_1789616390946",
+ "name_esp": "Jujutsu Kaisen Sousen",
+ "the_real_name": "Jujutsu Kaisen Sousen",
+ "_sinopsis": "Borrador del manga JJK. Contenido incompleto que venía en el libro de exhibición. Para ver la historia completa, se debe asistir a la propia exhibición en si.\n\nEstas son todas las páginas que venían.",
+ "_status": "finalizado",
+ "_imagen": "https://img2mw.xyz/manhwas/jujutsu-kaisen-sousen_1789616390946/cover_1790019104978tiimod7i.webp",
+ "_categoris": [
+  {
+   "1": "Drama"
+  },
+  {
+   "3": "Accion"
+  },
+  {
+   "15": "Academia"
+  },
+  {
+   "25": "Tragedia"
+  },
+  {
+   "31": "Sobrenatural"
+  },
+  {
+   "33": "Ciencia Ficción"
+  },
+  {
+   "39": "Artes Marciales"
+  },
+  {
+   "42": "Recuentos de la vida"
+  }
+ ],
+ "autor": [
+  {
+   "_id": "1789782087667rhakg",
+   "name": "Gege Akutami"
+  }
+ ],
+ "artista": [
+  {
+   "_id": "1789782087667rhakg",
+   "name": "Gege Akutami"
+  }
+ ],
+ "others_name": [],
+ "chapters": [
+  {
+   "chapter": 1,
+   "img": [],
+   "versions": [
+    {
+     "link": "https://manhwaweb.com/leer/jujutsu-kaisen-sousen_1789616390946-1_01",
+     "joint": [
+      {
+       "_id": 17873046609076,
+       "tipo": "uploader",
+       "name": "Larp"
+      }
+     ],
+     "create": 1790019117237
+    }
+   ]
+  }
+ ]
+}

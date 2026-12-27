@@ -1,0 +1,18 @@
+{
+  "apk": "tachiyomi-es.manhwaweb-v1.6.1-release.apk",
+  "baseUrl": "https://manhwaweb.com",
+  "contentWarning": "MIXED",
+  "lang": "es",
+  "name": "ManhwaWeb",
+  "nsfw": false,
+  "package": "eu.kanade.tachiyomi.extension.es.manhwaweb",
+  "publish": true,
+  "searchStrategies": [
+    "API"
+  ],
+  "status": "publicada-pendiente-prueba-en-mihon",
+  "version": "1.6.1",
+  "versionCode": 1,
+  "versionId": 1,
+  "versionName": "1.6.1"
+}

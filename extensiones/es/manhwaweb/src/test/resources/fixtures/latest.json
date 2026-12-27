@@ -1,0 +1,90 @@
+{
+ "manhwas": {
+  "_manhwas": [
+   {
+    "gru_name": "SubmanhwaScan",
+    "name_manhwa": "Mundo hipnótico aleatorio",
+    "chapter": 15,
+    "create": 1798398793197,
+    "_demografi": "seinen",
+    "img": "https://img1mw.xyz/manhwas/mundo-hipnotico-aleatorio_1792348197466/cover_1795911886679jm5rjltk.webp",
+    "id_rel": "mundo-hipnotico-aleatorio_1792348197466",
+    "id_manhwa": "mundo-hipnotico-aleatorio_1792348197466",
+    "_plataforma": "manual",
+    "_tipo": "manhwa",
+    "notas": 7.4,
+    "lgbt": "no"
+   },
+   {
+    "gru_name": "capa sin heroe",
+    "name_manhwa": "Paraíso de Pleno Verano",
+    "chapter": 17,
+    "create": 1798398537697,
+    "_demografi": "seinen",
+    "img": "https://img1mw.xyz/manhwas/paraiso-de-pleno-verano_1792553989864/cover_1792725492041xwd0ufi4.webp",
+    "id_rel": "paraiso-de-pleno-verano_1792553989864",
+    "id_manhwa": "paraiso-de-pleno-verano_1792553989864",
+    "_plataforma": "manual",
+    "_tipo": "manhwa",
+    "notas": 10,
+    "lgbt": "no"
+   }
+  ],
+  "manhwas_esp": [
+   {
+    "gru_name": "Antipatreon",
+    "name_manhwa": "Shachou to Sake to Hoshi",
+    "chapter": 9,
+    "create": 1798413622125,
+    "_demografi": "seinen",
+    "img": "https://img1mw.xyz/manhwas/shachou-to-sake-to-hoshi_1794797931569/cover_1794797931569wnqrcbbhfa.webp",
+    "id_rel": "shachou-to-sake-to-hoshi_1794797931569",
+    "id_manhwa": "shachou-to-sake-to-hoshi_1794797931569",
+    "_plataforma": "manual",
+    "_tipo": "manga",
+    "lgbt": "no"
+   },
+   {
+    "gru_name": "Suldand",
+    "name_manhwa": "Un Juego para salvar a la Humanidad",
+    "chapter": 105,
+    "create": 1798410503563,
+    "_demografi": "shonen",
+    "img": "https://img1mw.xyz/manhwas/un-juego-para-salvar-a-la-humanidad_1797693824102/cover_1797693824102kvygfrpuek.webp",
+    "id_rel": "un-juego-para-salvar-a-la-humanidad_1797693824102",
+    "id_manhwa": "un-juego-para-salvar-a-la-humanidad_1797693824102",
+    "_plataforma": "manual",
+    "_tipo": "manga",
+    "lgbt": "no"
+   }
+  ],
+  "manhwas_raw": [
+   {
+    "gru_name": "EjercitoDeSombras",
+    "name_manhwa": "Maid Kyouiku. Botsuraku Kizoku Rurikawa Tsubaki",
+    "chapter": 7,
+    "create": 1778623157939,
+    "_demografi": "seinen",
+    "img": "https://imagizer.imageshack.com/img922/8783/NWv5R3.jpg",
+    "id_rel": "maid-kyouiku-botsuraku-kizoku-rurikawa-tsubaki_1723070597358",
+    "id_manhwa": "maid-kyouiku-botsuraku-kizoku-rurikawa-tsubaki_1723070597358",
+    "_plataforma": "manual",
+    "_tipo": "manga",
+    "lgbt": "no"
+   },
+   {
+    "gru_name": "WwW",
+    "name_manhwa": "Winners Write Worlds",
+    "chapter": 3,
+    "create": 1778554634104,
+    "_demografi": "seinen",
+    "img": "https://imagizer.imageshack.com/img924/903/y0ctHb.png",
+    "id_rel": "winners-write-wolrds_1777997462566",
+    "id_manhwa": "winners-write-wolrds_1777997462566",
+    "_plataforma": "manual",
+    "_tipo": "novela",
+    "lgbt": "no"
+   }
+  ]
+ }
+}
