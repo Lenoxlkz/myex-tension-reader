@@ -64,8 +64,7 @@ class GeneratedOlympusApiAdapter(
 
     override suspend fun popular(page: Int): PopularDto = ranking(page, PERIOD_TOTAL)
 
-    override suspend fun latest(page: Int): LatestDto =
-        absolve(OlympusResponseParser.pagedSummaries(generated.getRecientesNewChapters(page), page))
+    override suspend fun latest(page: Int): LatestDto = absolve(OlympusResponseParser.pagedSummaries(generated.getRecientesNewChapters(page), page))
 
     override suspend fun ranking(
         page: Int,
@@ -85,8 +84,7 @@ class GeneratedOlympusApiAdapter(
     }
 
     /** Sin lista propia en el sitio: no se disfraza el ranking mensual. */
-    override suspend fun trending(page: Int): TrendingDto =
-        throw ApiException.NotWired("tendencia (no existe como lista propia en Olympus)")
+    override suspend fun trending(page: Int): TrendingDto = throw ApiException.NotWired("tendencia (no existe como lista propia en Olympus)")
 
     /**
      * Catálogo capturado en v1: `GET /api/series` con filtros por id.
@@ -134,11 +132,9 @@ class GeneratedOlympusApiAdapter(
         return SearchDto(items = filtrarLocal(pool, query), page = 1, hasNext = false)
     }
 
-    override suspend fun predictiveSearch(query: String): PredictiveSearchDto =
-        throw ApiException.NotWired("predictiva (no existe en Olympus: sin buscador)")
+    override suspend fun predictiveSearch(query: String): PredictiveSearchDto = throw ApiException.NotWired("predictiva (no existe en Olympus: sin buscador)")
 
-    override suspend fun searchHtml(query: String): String =
-        throw ApiException.NotWired("búsqueda HTML (no existe en Olympus: sin buscador)")
+    override suspend fun searchHtml(query: String): String = throw ApiException.NotWired("búsqueda HTML (no existe en Olympus: sin buscador)")
 
     /**
      * Detalle SSR. [id] es el slug; el tipo se asume el de capítulos
@@ -215,8 +211,7 @@ class GeneratedOlympusApiAdapter(
         else -> baseUrl.trimEnd('/') + "/" + url.trimStart('/')
     }
 
-    private fun absolve(page: PagedDto<MangaSummaryDto>): PagedDto<MangaSummaryDto> =
-        page.copy(items = page.items.map { it.copy(coverUrl = absolute(it.coverUrl)) })
+    private fun absolve(page: PagedDto<MangaSummaryDto>): PagedDto<MangaSummaryDto> = page.copy(items = page.items.map { it.copy(coverUrl = absolute(it.coverUrl)) })
 
     companion object {
         const val PERIOD_TOTAL = "total_ranking"

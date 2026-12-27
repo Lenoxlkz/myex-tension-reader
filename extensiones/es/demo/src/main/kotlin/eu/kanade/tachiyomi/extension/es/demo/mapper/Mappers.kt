@@ -26,13 +26,13 @@ fun MangaDetailDto.toSManga(): SManga = SManga(
     description = description,
     genres = genres,
     status =
-        when (status?.lowercase()) {
-            "ongoing", "en curso" -> SManga.Status.ONGOING
-            "completed", "completado" -> SManga.Status.COMPLETED
-            "hiatus", "pausado" -> SManga.Status.ON_HIATUS
-            "cancelled", "cancelado" -> SManga.Status.CANCELLED
-            else -> SManga.Status.UNKNOWN
-        },
+    when (status?.lowercase()) {
+        "ongoing", "en curso" -> SManga.Status.ONGOING
+        "completed", "completado" -> SManga.Status.COMPLETED
+        "hiatus", "pausado" -> SManga.Status.ON_HIATUS
+        "cancelled", "cancelado" -> SManga.Status.CANCELLED
+        else -> SManga.Status.UNKNOWN
+    },
     initialized = true,
 )
 

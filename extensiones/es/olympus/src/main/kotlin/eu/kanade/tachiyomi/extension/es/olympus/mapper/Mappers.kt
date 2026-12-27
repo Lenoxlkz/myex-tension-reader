@@ -32,23 +32,23 @@ fun MangaDetailDto.toSManga(): SManga = SManga(
     description = description,
     genres = genres,
     status =
-        when (status?.trim()?.lowercase()) {
-            "activo", "ongoing", "en curso", "en emisión", "en emision" -> SManga.Status.ONGOING
-            "finalizado", "completed", "completado" -> SManga.Status.COMPLETED
-            "hiatus", "pausado", "en pausa" -> SManga.Status.ON_HIATUS
-            "cancelled", "cancelado" -> SManga.Status.CANCELLED
-            else -> SManga.Status.UNKNOWN
-        },
+    when (status?.trim()?.lowercase()) {
+        "activo", "ongoing", "en curso", "en emisión", "en emision" -> SManga.Status.ONGOING
+        "finalizado", "completed", "completado" -> SManga.Status.COMPLETED
+        "hiatus", "pausado", "en pausa" -> SManga.Status.ON_HIATUS
+        "cancelled", "cancelado" -> SManga.Status.CANCELLED
+        else -> SManga.Status.UNKNOWN
+    },
     initialized = true,
 )
 
 fun ChapterDto.toSChapter(): SChapter = SChapter(
     url =
-        if (seriesSlug != null) {
-            "/series/$seriesType-$seriesSlug/capitulo/${name ?: id}"
-        } else {
-            "/chapter/$id"
-        },
+    if (seriesSlug != null) {
+        "/series/$seriesType-$seriesSlug/capitulo/${name ?: id}"
+    } else {
+        "/chapter/$id"
+    },
     name =
         title ?: name?.let { raw ->
             if (raw.toDoubleOrNull() != null) "Capítulo $raw" else raw
