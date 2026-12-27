@@ -12,7 +12,7 @@ ignoraron, no se usaron y se limpiaron.
 
 | Flujo | Evidencia |
 |---|---|
-| Populares = ranking | `GET /api/rankings?period=total_ranking` (misma página/endpoint, confirmado por Abraham; `monthly_ranking` otro periodo). Sin cuerpo v2: parser puente |
+| Populares = ranking | `GET /api/rankings?period=total_ranking` (misma página/endpoint, confirmado por Abraham; `monthly_ranking` otro periodo). DTO real desde cuerpos HAR inicio→ranking, paginación en la raíz, portadas olympusxyz 360 |
 | Recientes | `GET /api/new-chapters?page` (sin cuerpo v2: puente) |
 | Catálogo | `GET /api/series?direction&type&page[&genres][&status]` vía `catalog()` (sin cuerpo v2: puente) |
 | Capítulos | `GET /api/series/{slug}/chapters?page&direction&type`, DTO real `data[]/meta{current_page,last_page,...}`, pagina por meta, fecha ISO, número desde `name` |
@@ -38,7 +38,7 @@ Decisiones documentadas:
 
 ## Qué falta capturar
 
-Cuerpos de rankings/catálogo/géneros/new-chapters (para retirar el
+Cuerpos de catálogo/géneros/new-chapters (para retirar el
 parser puente), `last-chapters` con datos, novela (detalle/lector),
 última página de capítulos y login si algún día hace falta auth.
 

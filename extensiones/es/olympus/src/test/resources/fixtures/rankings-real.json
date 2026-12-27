@@ -1,0 +1,55 @@
+{
+ "current_page": 1,
+ "data": [
+  {
+   "id": 743,
+   "name": "La venganza del sabueso de sangre de hierro",
+   "slug": "20-225-2sabueso13424",
+   "status": {
+    "id": 3,
+    "name": "Pausado por el autor (Hiatus)"
+   },
+   "cover": "/img/240/KePhzrLqnpKVDMypS97J-hUDy7A1iM00JrKBi2LAF_XxJPPU67Yi7-mP3LTi-Q3bTlLpe3vjGubvMK0vUnbN7kWo2Q.webp",
+   "cover_srcset": "/img/120/KePhzrLqnpKVDMypS97J-hUDy7A1iM00JrKBi2LAF_XxJPPU67Yi7-mP3LTi-Q3bTlLpe3vjGubvMK0vUnbN7kWo2Q.webp 120w, /img/240/KePhzrLqnpKVDMypS97J-hUDy7A1iM00JrKBi2LAF_XxJPPU67Yi7-mP3LTi-Q3bTlLpe3vjGubvMK0vUnbN7kWo2Q.webp 240w, /img/360/KePhzrLqnpKVDMypS97J-hUDy7A1iM00JrKBi2LAF_XxJPPU67Yi7-mP3LTi-Q3bTlLpe3vjGubvMK0vUnbN7kWo2Q.webp 360w, /img/480/KePhzrLqnpKVDMypS97J-hUDy7A1iM00JrKBi2LAF_XxJPPU67Yi7-mP3LTi-Q3bTlLpe3vjGubvMK0vUnbN7kWo2Q.webp 480w, /img/720/KePhzrLqnpKVDMypS97J-hUDy7A1iM00JrKBi2LAF_XxJPPU67Yi7-mP3LTi-Q3bTlLpe3vjGubvMK0vUnbN7kWo2Q.webp 720w",
+   "chapter_count": 194,
+   "type": "comic",
+   "total_views": 24420220,
+   "monthly_views": 8189226
+  },
+  {
+   "id": 86,
+   "name": "El hijo menor del maestro de la espada",
+   "slug": "el-hijo20-225-de-la-espada13424",
+   "status": {
+    "id": 1,
+    "name": "Activo"
+   },
+   "cover": "/img/240/XU02jeCSx9DY7PlsNvqKjdoaagDP1X72jTuwbIJ8SOWCeJt10siFZqKddNvVJyf4yuwhFj0hc8pqJ22_iQ.webp",
+   "cover_srcset": "/img/120/XU02jeCSx9DY7PlsNvqKjdoaagDP1X72jTuwbIJ8SOWCeJt10siFZqKddNvVJyf4yuwhFj0hc8pqJ22_iQ.webp 120w, /img/240/XU02jeCSx9DY7PlsNvqKjdoaagDP1X72jTuwbIJ8SOWCeJt10siFZqKddNvVJyf4yuwhFj0hc8pqJ22_iQ.webp 240w, /img/360/XU02jeCSx9DY7PlsNvqKjdoaagDP1X72jTuwbIJ8SOWCeJt10siFZqKddNvVJyf4yuwhFj0hc8pqJ22_iQ.webp 360w, /img/480/XU02jeCSx9DY7PlsNvqKjdoaagDP1X72jTuwbIJ8SOWCeJt10siFZqKddNvVJyf4yuwhFj0hc8pqJ22_iQ.webp 480w, /img/720/XU02jeCSx9DY7PlsNvqKjdoaagDP1X72jTuwbIJ8SOWCeJt10siFZqKddNvVJyf4yuwhFj0hc8pqJ22_iQ.webp 720w",
+   "chapter_count": 233,
+   "type": "comic",
+   "total_views": 20152286,
+   "monthly_views": 5803835
+  },
+  {
+   "id": 463,
+   "name": "Loco Frontera",
+   "slug": "loco-frontera-20261227-080444059",
+   "status": {
+    "id": 4,
+    "name": "Finalizado"
+   },
+   "cover": "/img/240/7ayFel4SaNv-F457aXcOCj1mmNetB76kd2I6Wo-8lfolcbEiUvgYCDnWSc_my3PCWqRWmwhVK1JNQEPp_YM.webp",
+   "cover_srcset": "/img/120/7ayFel4SaNv-F457aXcOCj1mmNetB76kd2I6Wo-8lfolcbEiUvgYCDnWSc_my3PCWqRWmwhVK1JNQEPp_YM.webp 120w, /img/240/7ayFel4SaNv-F457aXcOCj1mmNetB76kd2I6Wo-8lfolcbEiUvgYCDnWSc_my3PCWqRWmwhVK1JNQEPp_YM.webp 240w, /img/360/7ayFel4SaNv-F457aXcOCj1mmNetB76kd2I6Wo-8lfolcbEiUvgYCDnWSc_my3PCWqRWmwhVK1JNQEPp_YM.webp 360w, /img/480/7ayFel4SaNv-F457aXcOCj1mmNetB76kd2I6Wo-8lfolcbEiUvgYCDnWSc_my3PCWqRWmwhVK1JNQEPp_YM.webp 480w, /img/720/7ayFel4SaNv-F457aXcOCj1mmNetB76kd2I6Wo-8lfolcbEiUvgYCDnWSc_my3PCWqRWmwhVK1JNQEPp_YM.webp 720w",
+   "chapter_count": 233,
+   "type": "comic",
+   "total_views": 15241795,
+   "monthly_views": 4376076
+  }
+ ],
+ "from": 1,
+ "last_page": 14,
+ "per_page": 15,
+ "to": 15,
+ "total": 200
+}

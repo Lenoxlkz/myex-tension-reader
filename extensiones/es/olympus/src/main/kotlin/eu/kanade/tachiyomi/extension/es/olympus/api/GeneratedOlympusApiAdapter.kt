@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.extension.es.olympus.dto.ChapterDto
 import eu.kanade.tachiyomi.extension.es.olympus.dto.LatestDto
 import eu.kanade.tachiyomi.extension.es.olympus.dto.MangaDetailDto
 import eu.kanade.tachiyomi.extension.es.olympus.dto.MangaSummaryDto
+import eu.kanade.tachiyomi.extension.es.olympus.dto.OlympusRankingsResponseDto
 import eu.kanade.tachiyomi.extension.es.olympus.dto.PageDto
 import eu.kanade.tachiyomi.extension.es.olympus.dto.PagedDto
 import eu.kanade.tachiyomi.extension.es.olympus.dto.PopularDto
@@ -35,8 +36,8 @@ import okhttp3.Request
  * Cableado con evidencia (HAR v1 peticiones + v2 cuerpos):
  * - populares = ranking: `GET /api/rankings?period=total_ranking`
  *   (Abraham: ranking y populares son la misma página/endpoint;
- *   `monthly_ranking` es el otro periodo capturado). Sin cuerpo v2:
- *   parser puente genérico hasta recapturar home/catálogo.
+ *   `monthly_ranking` es el otro periodo). DTO real desde los
+ *   cuerpos del HAR inicio→ranking (paginación en la raíz).
  * - recientes: `GET /api/new-chapters?page` (sin cuerpo v2, puente).
  * - catálogo: `GET /api/series?...` vía [catalog] (sin cuerpo v2).
  * - capítulos: `GET /api/series/{slug}/chapters` con DTO real
@@ -78,9 +79,7 @@ class GeneratedOlympusApiAdapter(
                     "ranking period=$period (solo capturados: $PERIOD_TOTAL, $PERIOD_MONTHLY)",
                 )
             }
-        return absolve(
-            OlympusResponseParser.pagedSummaries(generated.getRankingRankings(page, periodApi), page),
-        )
+        return OlympusRankingsParser.parse(generated.getRankingRankings(page, periodApi))
     }
 
     /** Sin lista propia en el sitio: no se disfraza el ranking mensual. */
@@ -243,11 +242,47 @@ class GeneratedOlympusApiAdapter(
 }
 
 /**
- * Parser puente SOLO para respuestas sin cuerpo capturado en v2
- * (rankings/populares, new-chapters, catálogo /api/series): reconoce
+ * Rankings con DTO real (HAR inicio→ranking): paginación Laravel en
+ * la raíz, portadas relativas `/img/240/...` absolutizadas contra
+ * olympusxyz.com a tamaño 360 vía [coverUrlAbsoluta].
+ */
+object OlympusRankingsParser {
+    private val json =
+        Json {
+            ignoreUnknownKeys = true
+            coerceInputValues = true
+        }
+
+    fun parse(body: String): RankingDto {
+        val response =
+            try {
+                json.decodeFromString<OlympusRankingsResponseDto>(body)
+            } catch (e: Exception) {
+                throw ApiException.Parse(e)
+            }
+        return RankingDto(
+            items =
+            response.data.map { item ->
+                MangaSummaryDto(
+                    id = item.id.toString(),
+                    slug = item.slug,
+                    title = item.name,
+                    coverUrl = coverUrlAbsoluta(item.cover),
+                    type = item.type,
+                )
+            },
+            page = response.currentPage,
+            hasNext = response.currentPage < response.lastPage,
+        )
+    }
+}
+
+/**
+ * Parser puente SOLO para respuestas sin cuerpo capturado
+ * (new-chapters, catálogo /api/series): reconoce
  * array raíz o envoltorios data/results/items y paginación habitual,
- * y falla en voz alta si no reconoce la forma. Capítulos, lista,
- * detalle y lector ya usan DTOs reales y no pasan por aquí. Al
+ * y falla en voz alta si no reconoce la forma. Rankings, capítulos,
+ * lista, detalle y lector ya usan DTOs reales y no pasan por aquí. Al
  * recapturar esos cuerpos, este puente se sustituye por DTOs.
  */
 object OlympusResponseParser {

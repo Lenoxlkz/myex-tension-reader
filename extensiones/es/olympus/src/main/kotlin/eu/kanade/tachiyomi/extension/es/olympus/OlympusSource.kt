@@ -23,8 +23,8 @@ import kotlinx.serialization.json.JsonElement
  * Olympus (es) sobre KeiSource: fuente delgada que delega en [OlympusApi]
  * y mapea DTOs. No parsea HTML ni conoce endpoints.
  *
- * ENCHUFADO con HAR v1+v2 (ver README.md): populares = ranking,
- * recientes y catálogo por API (parser puente, sin cuerpos v2);
+ * ENCHUFADO con HAR v1+v2+ranking (ver README.md): populares =
+ * ranking con DTO real; recientes y catálogo por API (parser puente);
  * capítulos y lista completa con DTOs reales; detalle y páginas
  * desde el payload SSR Nuxt; búsqueda local sobre la lista completa
  * porque el sitio no tiene buscador ni predictiva. publish:false

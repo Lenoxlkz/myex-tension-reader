@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.extension.es.olympus
 
 import eu.kanade.tachiyomi.extension.es.olympus.api.GeneratedOlympusApiAdapter
 import eu.kanade.tachiyomi.extension.es.olympus.api.NuxtPayload
+import eu.kanade.tachiyomi.extension.es.olympus.api.OlympusRankingsParser
 import eu.kanade.tachiyomi.extension.es.olympus.dto.ChapterDto
 import eu.kanade.tachiyomi.extension.es.olympus.dto.MangaSummaryDto
 import eu.kanade.tachiyomi.extension.es.olympus.generated.GetCapitulosSeriesChaptersResponse200
@@ -36,6 +37,19 @@ class RealPayloadTest {
         assertTrue(payload.cover!!.startsWith("/img/240/"))
         assertEquals(listOf("Acción", "Apocalíptico"), payload.genres.map { it.name.trim() })
         assertEquals(60, payload.chapterCount)
+    }
+
+    @Test
+    fun `rankings real mapea dto y paginacion en raiz`() {
+        val page = OlympusRankingsParser.parse(fixture("rankings-real.json"))
+        assertEquals(1, page.page)
+        assertTrue(page.hasNext)
+        assertEquals(3, page.items.size)
+        val first = page.items.first()
+        assertEquals("743", first.id)
+        assertEquals("20-225-2sabueso13424", first.slug)
+        assertEquals("comic", first.type)
+        assertTrue(first.coverUrl!!.startsWith("https://olympusxyz.com/img/360/"))
     }
 
     @Test

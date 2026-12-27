@@ -95,6 +95,45 @@ data class PredictiveSearchDto(
 }
 
 /**
+ * Rankings/populares reales: `GET /api/rankings?page&period`
+ * (`total_ranking`/`monthly_ranking`), cuerpos del HAR inicio→ranking
+ * 2026-12-27. Paginación Laravel en la raíz (sin `meta`): 15 por
+ * página, `current_page`/`last_page`/`total`. `cover` relativa
+ * `/img/240/...` y `cover_srcset` 120w–720w relativos.
+ */
+@Serializable
+data class OlympusRankingsResponseDto(
+    @SerialName("current_page")
+    val currentPage: Int,
+    val data: List<OlympusRankingItemDto> = emptyList(),
+    val from: Int? = null,
+    @SerialName("last_page")
+    val lastPage: Int,
+    @SerialName("per_page")
+    val perPage: Int? = null,
+    val to: Int? = null,
+    val total: Int? = null,
+)
+
+@Serializable
+data class OlympusRankingItemDto(
+    val id: Int,
+    val name: String,
+    val slug: String,
+    val status: OlympusNamedDto? = null,
+    val cover: String? = null,
+    @SerialName("cover_srcset")
+    val coverSrcset: String? = null,
+    @SerialName("chapter_count")
+    val chapterCount: Int? = null,
+    val type: String = "comic",
+    @SerialName("total_views")
+    val totalViews: Long? = null,
+    @SerialName("monthly_views")
+    val monthlyViews: Long? = null,
+)
+
+/**
  * Payload SSR de detalle: `GET /series/{type}-{slug}` (HTML Nuxt,
  * `__NUXT_DATA__` devalue), rama `data[1]["{ruta}"].data`. No existe
  * `GET /api/series/{slug}`. Forma real del HAR v2 con cuerpos.
