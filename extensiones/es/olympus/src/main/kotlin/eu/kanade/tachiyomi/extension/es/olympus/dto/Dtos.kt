@@ -61,6 +61,8 @@ data class ChapterDto(
     val name: String? = null,
     /** Slug y tipo de la serie: forman la ruta real del lector. */
     val seriesSlug: String? = null,
+    /** Id numérico de la serie: forma la URL heredada de Keiyoushi. */
+    val seriesId: String? = null,
     val seriesType: String = "comic",
 )
 

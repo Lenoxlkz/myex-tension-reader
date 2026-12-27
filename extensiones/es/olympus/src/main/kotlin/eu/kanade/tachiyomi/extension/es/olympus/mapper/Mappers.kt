@@ -44,7 +44,11 @@ fun MangaDetailDto.toSManga(): SManga = SManga(
 
 fun ChapterDto.toSChapter(): SChapter = SChapter(
     url =
-    if (seriesSlug != null) {
+    if (seriesId != null) {
+        // Formato heredado de Keiyoushi (`mangaId/chapterId`): así
+        // Mihon reconoce los capítulos ya guardados en biblioteca.
+        "$seriesId/$id"
+    } else if (seriesSlug != null) {
         "/series/$seriesType-$seriesSlug/capitulo/${name ?: id}"
     } else {
         "/chapter/$id"

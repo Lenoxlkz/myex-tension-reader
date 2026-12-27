@@ -114,22 +114,39 @@ class GeneratedOlympusApiAdapter(
         filters: Map<String, String>,
     ): SearchDto {
         if (page > 1) return SearchDto(items = emptyList(), page = page, hasNext = false)
-        val pool =
-            seriesListCache ?: generated
-                .getDetalleSeriesList()
-                .data
-                .filter { it.type == "comic" }
-                .map { item ->
-                    MangaSummaryDto(
-                        id = item.id.toString(),
-                        slug = item.slug,
-                        title = item.name,
-                        coverUrl = absolute(item.cover),
-                        type = item.type,
-                    )
-                }.also { seriesListCache = it }
-        return SearchDto(items = filtrarLocal(pool, query), page = 1, hasNext = false)
+        return SearchDto(items = filtrarLocal(seriesList(), query), page = 1, hasNext = false)
     }
+
+    /** Catálogo completo cacheado: búsqueda local y mapa id<->slug. */
+    private suspend fun seriesList(): List<MangaSummaryDto> =
+        seriesListCache ?: generated
+            .getDetalleSeriesList()
+            .data
+            .filter { it.type == "comic" }
+            .map { item ->
+                MangaSummaryDto(
+                    id = item.id.toString(),
+                    slug = item.slug,
+                    title = item.name,
+                    coverUrl = absolute(item.cover),
+                    type = item.type,
+                )
+            }.also { seriesListCache = it }
+
+    /**
+     * Compatibilidad con la biblioteca heredada de Keiyoushi: esa
+     * extensión guardaba `manga.url` como id numérico ("1612"), no
+     * como ruta con slug. Los endpoints de capítulos/detalle piden
+     * slug, así que un id numérico se resuelve con el catálogo
+     * completo ya capturado (`GET /api/series/list`).
+     */
+    private suspend fun resolveSlug(idOrSlug: String): String {
+        if (!idOrSlug.all { it.isDigit() }) return idOrSlug
+        return slugFor(idOrSlug, seriesList())
+    }
+
+    private suspend fun resolveSeriesId(slug: String): String? =
+        runCatching { seriesList().firstOrNull { it.slug == slug }?.id }.getOrNull()
 
     override suspend fun predictiveSearch(query: String): PredictiveSearchDto = throw ApiException.NotWired("predictiva (no existe en Olympus: sin buscador)")
 
@@ -142,7 +159,7 @@ class GeneratedOlympusApiAdapter(
      * tipo, manda el payload.
      */
     override suspend fun detail(id: String): MangaDetailDto {
-        val payload = NuxtPayload.seriesDetail(fetchHtml("/series/$chapterType-$id"))
+        val payload = NuxtPayload.seriesDetail(fetchHtml("/series/$chapterType-${resolveSlug(id)}"))
         return MangaDetailDto(
             id = payload.id.toString(),
             slug = payload.slug,
@@ -158,10 +175,12 @@ class GeneratedOlympusApiAdapter(
 
     /** Capítulos con DTO real, paginando por `meta.last_page`. */
     override suspend fun chapters(id: String): List<ChapterDto> {
+        val slug = resolveSlug(id)
+        val seriesId = if (id.all { it.isDigit() }) id else resolveSeriesId(slug)
         val all = mutableListOf<ChapterDto>()
         var page = 1
         while (page <= MAX_CHAPTER_PAGES) {
-            val response = generated.getCapitulosSeriesChapters(id, "desc", page, chapterType)
+            val response = generated.getCapitulosSeriesChapters(slug, "desc", page, chapterType)
             all +=
                 response.data.map { item ->
                     ChapterDto(
@@ -169,7 +188,8 @@ class GeneratedOlympusApiAdapter(
                         number = item.name.toDoubleOrNull(),
                         publishedAt = parseIsoMillis(item.publishedAt),
                         name = item.name,
-                        seriesSlug = id,
+                        seriesSlug = slug,
+                        seriesId = seriesId,
                         seriesType = chapterType,
                     )
                 }
@@ -181,12 +201,44 @@ class GeneratedOlympusApiAdapter(
 
     /** Páginas desde el payload SSR del lector; [chapterUrl] es la ruta real. */
     override suspend fun pages(chapterUrl: String): List<PageDto> {
-        val path = chapterUrl.substringBefore('?').substringBefore('#')
+        val path = resolveReaderPath(chapterUrl.substringBefore('?').substringBefore('#'))
         val reader = NuxtPayload.reader(fetchHtml(path))
         if (reader.chapter.pages.isEmpty()) {
             throw ApiException.Parse(IllegalStateException("lector sin páginas en $path"))
         }
         return reader.chapter.pages.mapIndexed { index, url -> PageDto(index, url) }
+    }
+
+    /**
+     * Ruta del lector desde la URL guardada. Formatos:
+     * - nuestra: `/series/comic-{slug}/capitulo/{name}` (tal cual).
+     * - heredada Keiyoushi: `{mangaId}/{chapterId}` numéricos; se
+     *   resuelve slug por catálogo y nombre del capítulo por la
+     *   lista de capítulos ya capturada.
+     * - heredada web: `/capitulo/{chapterId}/comic-{slug}`.
+     */
+    private suspend fun resolveReaderPath(path: String): String {
+        val legacy = LEGACY_CHAPTER_URL.matchEntire(path.trim('/'))
+        if (legacy != null) {
+            val (mangaId, chapterId) = legacy.destructured
+            val slug = resolveSlug(mangaId)
+            return readerPath(slug, chapterId)
+        }
+        val web = WEB_CHAPTER_URL.matchEntire(path.trim('/'))
+        if (web != null) {
+            val (chapterId, slug) = web.destructured
+            return readerPath(slug, chapterId)
+        }
+        return path
+    }
+
+    private suspend fun readerPath(
+        slug: String,
+        chapterId: String,
+    ): String {
+        val chapter = chapters(slug).firstOrNull { it.id == chapterId }
+            ?: throw ApiException.Parse(IllegalStateException("capítulo $chapterId no está en $slug"))
+        return "/series/$chapterType-$slug/capitulo/${chapter.name ?: chapter.id}"
     }
 
     private fun fetchHtml(path: String): String {
@@ -211,6 +263,21 @@ class GeneratedOlympusApiAdapter(
         const val PERIOD_TOTAL = "total_ranking"
         const val PERIOD_MONTHLY = "monthly_ranking"
         private const val MAX_CHAPTER_PAGES = 100
+        private val LEGACY_CHAPTER_URL = Regex("""(\d+)/(\d+)""")
+        /** Id numérico heredado -> slug; slug o desconocido, tal cual. */
+        fun slugFor(
+            idOrSlug: String,
+            list: List<MangaSummaryDto>,
+        ): String {
+            if (!idOrSlug.all { it.isDigit() }) return idOrSlug
+            return list.firstOrNull { it.id == idOrSlug }?.slug ?: idOrSlug
+        }
+
+        /** URL de capítulo heredada Keiyoushi: `{mangaId}/{chapterId}`. */
+        fun legacyChapterIds(path: String): Pair<String, String>? =
+            LEGACY_CHAPTER_URL.matchEntire(path.trim('/'))?.destructured?.let { (a, b) -> a to b }
+
+        private val WEB_CHAPTER_URL = Regex("""capitulo/(\d+)/comic-(.+)""")
 
         /**
          * ISO-8601 con microsegundos y Z (`2023-04-27T14:25:13.000000Z`).
