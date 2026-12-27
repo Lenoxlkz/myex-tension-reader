@@ -204,12 +204,7 @@ class GeneratedOlympusApiAdapter(
         }
     }
 
-    /** Portadas del sitio vienen relativas (`/img/120/...webp`). */
-    private fun absolute(url: String?): String? = when {
-        url.isNullOrBlank() -> null
-        url.startsWith("http://") || url.startsWith("https://") -> url
-        else -> baseUrl.trimEnd('/') + "/" + url.trimStart('/')
-    }
+    private fun absolute(url: String?): String? = coverUrlAbsoluta(url)
 
     private fun absolve(page: PagedDto<MangaSummaryDto>): PagedDto<MangaSummaryDto> = page.copy(items = page.items.map { it.copy(coverUrl = absolute(it.coverUrl)) })
 
@@ -383,4 +378,29 @@ object OlympusResponseParser {
             if (value < 10_000_000_000L) value * 1000 else value
         }
     }
+}
+
+/**
+ * Portadas: el sitio las da relativas (`/img/120/...webp`, HAR v2) y
+ * el navegador las pide al espejo donde navega. Pero el espejo
+ * `zonaolympus.unlimitedcalculators.com` responde 403 a peticiones
+ * sin sesión (verificado 2026-12-27 en todos los tamaños), así que en
+ * Mihon quedaban rotas; la misma ruta en `olympusxyz.com` responde
+ * 200 image/webp sin headers especiales. Por eso las portadas se
+ * absolutizan contra olympusxyz.com, no contra el baseUrl de la API,
+ * y se pide el tamaño 360 del srcset (120/240 se ve borroso en la
+ * cuadrícula; 360 pesa ~57 KB).
+ */
+internal fun coverUrlAbsoluta(url: String?): String? {
+    if (url.isNullOrBlank()) return null
+    val limpia = url.trim()
+    val path =
+        when {
+            limpia.startsWith("https://zonaolympus.unlimitedcalculators.com/") -> limpia.removePrefix("https://zonaolympus.unlimitedcalculators.com")
+            limpia.startsWith("http://zonaolympus.unlimitedcalculators.com/") -> limpia.removePrefix("http://zonaolympus.unlimitedcalculators.com")
+            limpia.startsWith("https://olympusxyz.com/") -> limpia.removePrefix("https://olympusxyz.com")
+            limpia.startsWith("http://") || limpia.startsWith("https://") -> return limpia
+            else -> "/" + limpia.trimStart('/')
+        }
+    return "https://olympusxyz.com" + path.replace(Regex("^/img/(120|240)/"), "/img/360/")
 }
