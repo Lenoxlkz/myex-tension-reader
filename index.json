@@ -1,0 +1,34 @@
+{
+  "name": "MyEx Extensions",
+  "badgeLabel": "MyEx",
+  "signingKey": "199f4d18f8d767f7b58ae6d9b262e7521970ca764d56aea67b7c951654aba5c4",
+  "contact": {
+    "website": "https://github.com/Lenoxlkz/myex-tension-reader",
+    "discord": null
+  },
+  "extensionListUrl": null,
+  "extensionList": {
+    "extensions": [
+      {
+        "name": "Olympus",
+        "packageName": "eu.kanade.tachiyomi.extension.es.olympus",
+        "resources": {
+          "apkUrl": "https://raw.githubusercontent.com/Lenoxlkz/myex-tension-reader/repo/apk/tachiyomi-es.olympus-v1.6.2-release.apk",
+          "iconUrl": "https://raw.githubusercontent.com/Lenoxlkz/myex-tension-reader/repo/icon/eu.kanade.tachiyomi.extension.es.olympus.png"
+        },
+        "extensionLib": "1.6",
+        "versionCode": 106002,
+        "versionName": "1.6.2",
+        "contentWarning": "MIXED",
+        "sources": [
+          {
+            "id": 4629124532272720968,
+            "name": "Olympus",
+            "language": "es",
+            "homeUrl": "https://zonaolympus.unlimitedcalculators.com"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "index_v2": "https://raw.githubusercontent.com/Lenoxlkz/myex-tension-reader/repo/index.json",
+  "meta": {
+    "name": "MyEx Extensions",
+    "shortName": "MyEx",
+    "website": "https://github.com/Lenoxlkz/myex-tension-reader",
+    "signingKeyFingerprint": "199f4d18f8d767f7b58ae6d9b262e7521970ca764d56aea67b7c951654aba5c4"
+  }
+}
