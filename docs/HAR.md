@@ -1,20 +1,48 @@
-# Guía HAR: captura y saneado
+# Guía HAR guiado: captura completa para la primera extensión
 
-## Qué capturar
+Objetivo: un solo HAR (o uno por flujo) con **cuerpos JSON de respuesta**
+de todos los flujos, para que la extensión salga completa sin volver a
+capturar. Sin PC: navegador móvil con DevTools (Kiwi/Lemur) o el
+bookmarklet de captura; exportar HAR con cuerpos incluidos.
 
-Por cada flujo, una captura limpia (recarga con la pestaña de red abierta):
+## Antes de capturar
 
-| Flujo | Qué anotar |
-|---|---|
-| Populares | endpoint, parámetros de página, orden |
-| Recientes | endpoint, parámetros de página |
-| Ranking | endpoint, periodo (día/semana/mes) |
-| Tendencia | endpoint, ventana de tiempo |
-| Búsqueda | parámetro de texto, filtros, paginación |
-| Buscador predictivo | petición al teclear en la cabecera, forma del JSON de sugerencias (ver BUSQUEDA.md) |
-| Detalle | cómo se identifica la obra (id/slug) |
-| Capítulos | orden, paginación si la hay, fechas |
-| Páginas | cómo se construye la URL de imagen, headers necesarios |
+- Sesión iniciada solo si el sitio lo exige para leer; si no, captura
+  sin cuenta. Las cookies que traiga el HAR se ignoran y se limpian:
+  nunca se usan ni se commitean.
+- Una pasada limpia por flujo: abrir la vista, esperar a que cargue,
+  y anotar qué tocaste. Si el sitio pagina con scroll infinito, baja
+  hasta que pida la página 2.
+
+## Flujos, en orden
+
+| # | Flujo | Qué hacer en el sitio | Qué debe traer el HAR |
+|---|---|---|---|
+| 1 | Populares | Abrir la lista de populares/catálogo y pasar a página 2 | Endpoint, parámetro de página, orden, forma de la lista y si hay `hasNext`/total |
+| 2 | Recientes | Abrir últimas actualizaciones, página 2 | Endpoint y paginación; fecha de actualización por obra |
+| 3 | Ranking | Abrir ranking y cambiar periodo (día/semana/mes) si existe | Endpoint, parámetro de periodo, rating/posición |
+| 4 | Tendencia | Abrir tendencias si el sitio la tiene | Endpoint y ventana de tiempo; si no existe, anotarlo (se omite) |
+| 5 | Búsqueda | Buscar un título conocido y otro sin resultados | Parámetro de texto, filtros, paginación, respuesta vacía |
+| 6 | Predictiva | Escribir en el buscador de la cabecera letra a letra, sin enviar | Petición al teclear y JSON de sugerencias (id/slug/título/portada) |
+| 7 | Detalle | Abrir una obra con descripción, géneros y estado | Cómo se identifica la obra (id o slug), todos los campos |
+| 8 | Capítulos | Lista completa de esa obra, orden y paginación si la hay | Número, título, fecha, idioma; si vienen en el detalle, anotarlo |
+| 9 | Páginas | Abrir un capítulo y bajar hasta cargar todas las imágenes | Cómo se construye la URL de imagen y si pide headers especiales |
+
+Anota además: dominio base y espejos, si la API vive en otro subdominio,
+y cualquier respuesta que no sea JSON (HTML de búsqueda para el
+fallback). Si un flujo no existe en el sitio, dilo: la cadena de
+búsqueda y los DTO se ajustan a lo que haya, sin inventar endpoints.
+
+## De HAR a extensión
+
+1. Importar el HAR en rae-web (Importar -> Curar -> Generar) y descargar
+   el **OpenAPI saneado** (sin credenciales) y, si quieres, el cliente
+   Kotlin de referencia.
+2. Con ese OpenAPI: `scripts/openapi-to-kotlin.py` genera DTOs y cliente
+   tipados (ver docs/COMPILACION.md).
+3. Fixtures: recortar cada respuesta al mínimo (1-2 obras, 2 capítulos,
+   2 páginas) y guardarlas saneadas en `src/test/resources/fixtures/`.
+   Nunca el HAR original en el repo.
 
 ## Saneado obligatorio
 

@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Pruebas del pipeline HAR->extensión con fixtures sintéticos saneados.
+Sin red, sin datos reales, sin secretos. Ejecutar:
+  python3 scripts/test_pipeline.py
+"""
+import importlib.util
+import json
+import pathlib
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def load(name: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+sync = load("sync-keiyoushi")
+index = load("generate-index")
+openapi = load("openapi-to-kotlin")
+
+OPENAPI_FIXTURE = {
+    "openapi": "3.1.0",
+    "info": {"title": "Sitio ficticio", "version": "1"},
+    "paths": {
+        "/api/popular": {"get": {
+            "operationId": "getPopular",
+            "parameters": [{"name": "page", "in": "query", "required": True,
+                            "schema": {"type": "integer"}}],
+            "responses": {"200": {"content": {"application/json": {
+                "schema": {"$ref": "#/components/schemas/PagedManga"}}}}},
+        }},
+        "/api/manga/{slug}/chapters": {"get": {
+            "operationId": "getChapters",
+            "parameters": [{"name": "slug", "in": "path", "required": True,
+                            "schema": {"type": "string"}}],
+            "responses": {"200": {"content": {"application/json": {
+                "schema": {"type": "array",
+                           "items": {"$ref": "#/components/schemas/Chapter"}}}}}},
+        }},
+    },
+    "components": {"schemas": {
+        "PagedManga": {"type": "object", "required": ["items"], "properties": {
+            "items": {"type": "array", "items": {"$ref": "#/components/schemas/MangaSummary"}},
+            "has_next": {"type": "boolean"},
+        }},
+        "MangaSummary": {"type": "object", "required": ["id", "title"], "properties": {
+            "id": {"type": "string"}, "title": {"type": "string"},
+            "cover_url": {"type": "string"},
+        }},
+        "Chapter": {"type": "object", "required": ["id"], "properties": {
+            "id": {"type": "string"}, "number": {"type": "number"},
+        }},
+    }},
+}
+
+
+class PipelineTest(unittest.TestCase):
+    def test_sync_transforma_a_layout_keiyoushi(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            ext = tmp / "extensiones/es/demo"
+            src = ext / "src/main/kotlin/eu/kanade/tachiyomi/extension/es/demo"
+            src.mkdir(parents=True)
+            (src / "DemoSource.kt").write_text("package demo\n", encoding="utf-8")
+            (ext / "extension.json").write_text(json.dumps({
+                "name": "Demo", "lang": "es", "baseUrl": "https://example.com/",
+                "versionCode": 1, "contentWarning": "SAFE",
+            }), encoding="utf-8")
+            kei = tmp / "extensions-source"
+            kei.mkdir()
+            (kei / "settings.gradle.kts").write_text("", encoding="utf-8")
+
+            dest = sync.sync(ext, kei)
+            self.assertTrue((dest / "src/eu/kanade/tachiyomi/extension/es/demo/DemoSource.kt").exists())
+            gradle = (dest / "build.gradle.kts").read_text(encoding="utf-8")
+            self.assertIn("alias(kei.plugins.extension)", gradle)
+            self.assertIn('baseUrl = "https://example.com"', gradle)
+            self.assertIn("ContentWarning.SAFE", gradle)
+
+    def test_sync_rechaza_har(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            ext = tmp / "ext"
+            (ext / "src/main/kotlin").mkdir(parents=True)
+            (ext / "src/main/kotlin/A.kt").write_text("class A\n", encoding="utf-8")
+            (ext / "captura.har").write_text("{}", encoding="utf-8")
+            (ext / "extension.json").write_text(json.dumps(
+                {"name": "X", "lang": "es", "baseUrl": "https://example.com"}), encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                sync.sync(ext, tmp)
+
+    def test_openapi_genera_dtos_y_cliente(self):
+        dtos = openapi.render_dtos("eu.kanade.tachiyomi.extension.es.demo",
+                                   OPENAPI_FIXTURE["components"]["schemas"])
+        self.assertIn("data class PagedManga(", dtos)
+        self.assertIn('@SerialName("has_next")', dtos)
+        self.assertIn("val items: List<MangaSummary>,", dtos)
+        api = openapi.render_api("eu.kanade.tachiyomi.extension.es.demo", OPENAPI_FIXTURE)
+        self.assertIn("suspend fun getPopular(page: Int): PagedManga", api)
+        self.assertIn("suspend fun getChapters(slug: String): List<Chapter>", api)
+        self.assertNotIn("Authorization", api)
+
+    def test_openapi_rechaza_secreto(self):
+        bad = {"openapi": "3.1.0", "paths": {}, "components": {"securitySchemes": {
+            "bearer": {"type": "http", "scheme": "bearer", "authorization": "Bearer abc123"}}}}
+        with self.assertRaises(SystemExit):
+            openapi.check_sanitized(bad)
+
+    def test_indice_excluye_demo_y_calcula_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            demo = root / "extensiones/es/demo"
+            demo.mkdir(parents=True)
+            (demo / "extension.json").write_text(json.dumps({
+                "name": "Demo", "lang": "es", "publish": False,
+                "package": "eu.kanade.tachiyomi.extension.es.demo",
+                "baseUrl": "https://example.com", "versionCode": 1,
+                "versionName": "1.7.1", "apk": "demo.apk",
+            }), encoding="utf-8")
+            self.assertEqual(index.collect(root, include_unpublished=False), [])
+            entries = index.collect(root, include_unpublished=True)
+            self.assertEqual(len(entries), 1)
+            self.assertEqual(entries[0]["name"], "Tachiyomi: Demo")
+            self.assertEqual(entries[0]["sources"][0]["id"],
+                             str(index.source_id("Demo", "es")))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
