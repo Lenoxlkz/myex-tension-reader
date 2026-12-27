@@ -50,9 +50,9 @@ fun ChapterDto.toSChapter(): SChapter = SChapter(
         "/chapter/$id"
     },
     name =
-        title ?: name?.let { raw ->
-            if (raw.toDoubleOrNull() != null) "Capítulo $raw" else raw
-        } ?: number?.let { "Capítulo $it" } ?: "Capítulo",
+    title ?: name?.let { raw ->
+        if (raw.toDoubleOrNull() != null) "Capítulo $raw" else raw
+    } ?: number?.let { "Capítulo $it" } ?: "Capítulo",
     number = number,
     dateUpload = publishedAt ?: 0L,
     language = language,

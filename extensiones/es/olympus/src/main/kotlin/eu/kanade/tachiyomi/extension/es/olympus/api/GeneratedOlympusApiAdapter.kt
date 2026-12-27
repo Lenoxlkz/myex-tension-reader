@@ -357,14 +357,14 @@ object OlympusResponseParser {
         return ChapterDto(
             id = id,
             number =
-                obj.number("number", "chapter_number", "chapter", "num")
-                    ?: name?.toDoubleOrNull(),
+            obj.number("number", "chapter_number", "chapter", "num")
+                ?: name?.toDoubleOrNull(),
             title = obj.text("title"),
             publishedAt =
-                obj.epochMillis("published_at", "created_at", "date", "publishedAt")
-                    ?: GeneratedOlympusApiAdapter.parseIsoMillis(
-                        obj.text("published_at", "created_at", "date", "publishedAt"),
-                    ),
+            obj.epochMillis("published_at", "created_at", "date", "publishedAt")
+                ?: GeneratedOlympusApiAdapter.parseIsoMillis(
+                    obj.text("published_at", "created_at", "date", "publishedAt"),
+                ),
             language = obj.text("language", "lang"),
             name = name,
         )
