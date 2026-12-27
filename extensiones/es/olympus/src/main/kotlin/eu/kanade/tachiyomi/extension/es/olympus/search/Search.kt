@@ -92,11 +92,20 @@ class Searcher(
 
     private suspend fun localFilter(query: String): SearchDto {
         val pool = mutableListOf<MangaSummaryDto>()
+        // Una lista no cableada (p. ej. tendencia sin endpoint) no debe
+        // tumbar el filtro local: se salta y se filtra con el resto.
+        suspend fun addOrSkip(fetch: suspend () -> SearchDto) {
+            try {
+                pool += fetch().items
+            } catch (e: ApiException.NotWired) {
+                // flujo no capturado: seguir sin esa lista
+            }
+        }
         for (page in 1..config.localFilterPages) {
-            pool += api.popular(page).items
-            pool += api.latest(page).items
-            pool += api.ranking(page).items
-            pool += api.trending(page).items
+            addOrSkip { api.popular(page) }
+            addOrSkip { api.latest(page) }
+            addOrSkip { api.ranking(page) }
+            addOrSkip { api.trending(page) }
         }
         return SearchDto(items = filtrarLocal(pool, query), page = 1, hasNext = false)
     }

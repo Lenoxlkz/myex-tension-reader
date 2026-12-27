@@ -13,10 +13,10 @@ sealed class ApiException(message: String, cause: Throwable? = null) :
     class Challenge : ApiException("Desafío de verificación")
 
     /**
-     * Esqueleto sin enchufar: el flujo aún no tiene cliente real porque
-     * falta el OpenAPI saneado. Debe desaparecer al implementar el
-     * adaptador generado; si aparece en uso real, es un error de montaje.
+     * Flujo no capturado en el HAR / sin endpoint en el OpenAPI saneado
+     * (búsqueda, predictiva, detalle, páginas, tendencia): falla en voz
+     * alta en vez de inventar un endpoint. Desaparece al recapturar.
      */
     class NotWired(val flow: String) :
-        ApiException("Olympus sin enchufar: falta el OpenAPI saneado (flujo: $flow)")
+        ApiException("Olympus: flujo no capturado en el HAR, sin endpoint conocido ($flow)")
 }

@@ -25,7 +25,7 @@ import okhttp3.OkHttpClient
 interface OlympusApi {
     suspend fun popular(page: Int): PopularDto
     suspend fun latest(page: Int): LatestDto
-    suspend fun ranking(page: Int, period: String = "week"): RankingDto
+    suspend fun ranking(page: Int, period: String = "total_ranking"): RankingDto
     suspend fun trending(page: Int): TrendingDto
     suspend fun search(page: Int, query: String, filters: Map<String, String> = emptyMap()): SearchDto
 

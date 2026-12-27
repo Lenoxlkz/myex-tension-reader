@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.extension.es.olympus
 
 import eu.kanade.tachiyomi.extension.es.olympus.api.OlympusApi
-import eu.kanade.tachiyomi.extension.es.olympus.api.PlaceholderOlympusApi
+import eu.kanade.tachiyomi.extension.es.olympus.api.GeneratedOlympusApiAdapter
+import eu.kanade.tachiyomi.extension.es.olympus.generated.GeneratedApi
+import eu.kanade.tachiyomi.extension.es.olympus.search.SearchStrategy
 import eu.kanade.tachiyomi.extension.es.olympus.mapper.toPage
 import eu.kanade.tachiyomi.extension.es.olympus.mapper.toSChapter
 import eu.kanade.tachiyomi.extension.es.olympus.mapper.toSManga
@@ -21,11 +23,11 @@ import kotlinx.serialization.json.JsonElement
  * Olympus (es) sobre KeiSource: fuente delgada que delega en [OlympusApi]
  * y mapea DTOs. No parsea HTML ni conoce endpoints.
  *
- * ESQUELETO: aún no hay OpenAPI saneado de Olympus, así que la API es
- * [PlaceholderOlympusApi], que falla en voz alta en vez de inventar datos.
- * Al enchufar (ver README.md de esta carpeta) se cambia solo la línea de
- * `api` por el adaptador del cliente generado:
- * `GeneratedOlympusApiAdapter(GeneratedApi(baseUrl, client))`.
+ * ENCHUFADO al OpenAPI saneado del HAR real (ver README.md): populares/
+ * ranking, recientes, catálogo y capítulos van contra la API real;
+ * búsqueda con texto solo filtra localmente y detalle/páginas/
+ * tendencia fallan en voz alta porque el HAR no los capturó.
+ * publish:false hasta recapturar con cuerpos de respuesta.
  *
  * Firmas contra keiyoushi/extensions-source (pin en docs/COMPILACION.md):
  * getPopularMangaList, getLatestMangaList, getSearchMangaList,
@@ -42,16 +44,19 @@ import kotlinx.serialization.json.JsonElement
 @Source
 abstract class OlympusSource : KeiSource() {
 
-    // ENCHUFADO: sustituir PlaceholderOlympusApi por el adaptador del
-    // cliente que genere openapi-to-kotlin.py (ver README.md, paso 3).
-    private val api: OlympusApi by lazy { PlaceholderOlympusApi(baseUrl, client) }
+    private val api: OlympusApi by lazy {
+        GeneratedOlympusApiAdapter(GeneratedApi(baseUrl, client))
+    }
 
     /**
-     * Cadena de búsqueda: API -> predictiva -> HTML -> filtro local.
-     * Al enchufar, deja en SearchConfig solo las estrategias que Olympus
-     * tenga de verdad y refleja lo mismo en extension.json.
+     * Búsqueda: el HAR no capturó endpoint de búsqueda ni predictiva,
+     * así que solo queda el filtro local sobre populares/recientes/
+     * ranking (reflejado en extension.json). Al recapturar búsqueda,
+     * añadir API/PREDICTIVE aquí y en extension.json.
      */
-    private val searcher by lazy { Searcher(api, SearchConfig()) }
+    private val searcher by lazy {
+        Searcher(api, SearchConfig(strategies = listOf(SearchStrategy.LOCAL_FILTER)))
+    }
 
     override suspend fun getPopularMangaList(page: Int): MangasPage {
         val dto = api.popular(page)

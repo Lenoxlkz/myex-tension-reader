@@ -1,5 +1,5 @@
 {
-  "baseUrl": "https://example.com",
+  "baseUrl": "https://zonaolympus.unlimitedcalculators.com",
   "contentWarning": "MIXED",
   "lang": "es",
   "name": "Olympus",
@@ -7,12 +7,9 @@
   "package": "eu.kanade.tachiyomi.extension.es.olympus",
   "publish": false,
   "searchStrategies": [
-    "API",
-    "PREDICTIVE",
-    "WEB_HTML",
     "LOCAL_FILTER"
   ],
-  "status": "esqueleto-sin-openapi",
+  "status": "enchufado-openapi-sin-cuerpos",
   "version": "1.0.0",
   "versionCode": 1
 }
