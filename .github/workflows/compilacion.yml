@@ -33,7 +33,7 @@ jobs:
           MOD=":$(echo '${{ inputs.extension }}' | tr '/' ':')"
           echo "modulo=$MOD" >> "$GITHUB_OUTPUT"
           echo "Módulo: $MOD"
-            - name: Checkout keiyoushi fijado
+      - name: Checkout keiyoushi fijado
         uses: actions/checkout@v4
         with:
           repository: keiyoushi/extensions-source
