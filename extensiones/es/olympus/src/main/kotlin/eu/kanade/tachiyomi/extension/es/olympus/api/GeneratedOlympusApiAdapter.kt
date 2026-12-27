@@ -144,8 +144,7 @@ class GeneratedOlympusApiAdapter(
         return slugFor(idOrSlug, seriesList())
     }
 
-    private suspend fun resolveSeriesId(slug: String): String? =
-        runCatching { seriesList().firstOrNull { it.slug == slug }?.id }.getOrNull()
+    private suspend fun resolveSeriesId(slug: String): String? = runCatching { seriesList().firstOrNull { it.slug == slug }?.id }.getOrNull()
 
     override suspend fun predictiveSearch(query: String): PredictiveSearchDto = throw ApiException.NotWired("predictiva (no existe en Olympus: sin buscador)")
 
@@ -263,6 +262,7 @@ class GeneratedOlympusApiAdapter(
         const val PERIOD_MONTHLY = "monthly_ranking"
         private const val MAX_CHAPTER_PAGES = 100
         private val LEGACY_CHAPTER_URL = Regex("""(\d+)/(\d+)""")
+
         /** Id numérico heredado -> slug; slug o desconocido, tal cual. */
         fun slugFor(
             idOrSlug: String,
@@ -273,8 +273,7 @@ class GeneratedOlympusApiAdapter(
         }
 
         /** URL de capítulo heredada Keiyoushi: `{mangaId}/{chapterId}`. */
-        fun legacyChapterIds(path: String): Pair<String, String>? =
-            LEGACY_CHAPTER_URL.matchEntire(path.trim('/'))?.destructured?.let { (a, b) -> a to b }
+        fun legacyChapterIds(path: String): Pair<String, String>? = LEGACY_CHAPTER_URL.matchEntire(path.trim('/'))?.destructured?.let { (a, b) -> a to b }
 
         private val WEB_CHAPTER_URL = Regex("""capitulo/(\d+)/comic-(.+)""")
 
