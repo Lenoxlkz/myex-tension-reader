@@ -42,3 +42,8 @@ vivo: escribe despacio en la cabecera del sitio y anota la petición que
 se dispara al teclear (ruta, parámetro, forma del JSON de sugerencias).
 Esa es la que alimenta `PREDICTIVE`. Saneado obligatorio, como siempre:
 cookies/tokens se ignoran, no se usan, se limpian y nunca se commitean.
+
+> Patrón real: si el sitio no tiene buscador ni predictiva pero sí un
+> endpoint con todo el catálogo, la búsqueda es el filtro local sin
+> tildes sobre esa lista cacheada (`search/CatalogoLocal.kt` en la
+> demo). Ver docs/PATRONES.md.

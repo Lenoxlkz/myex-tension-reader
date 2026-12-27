@@ -28,7 +28,13 @@ extensión que cambió** (matriz por carpeta, ver
 archivos propios, y `settings.gradle.kts` descubre los módulos solo.
 
 La extensión de referencia es `extensiones/es/demo` (datos ficticios,
-`example.com`, ningún sitio real).
+`example.com`, ningún sitio real), actualizada con los patrones reales
+de la primera extensión publicada (Olympus Scanlation, 2026-12-27):
+compatibilidad de source ID con keiyoushi, versionado 1.6.x, icono
+del logo del sitio, portadas contra host público, detalle/lector SSR
+con payload Nuxt, búsqueda local con catálogo cacheado, DTOs desde
+HAR con cuerpos y formato spotless. Detalle en
+[docs/PATRONES.md](PATRONES.md).
 
 ## Arquitectura de cada extensión
 
@@ -37,11 +43,14 @@ src/main/kotlin/.../<extension>/
 ├── <Nombre>Source.kt      # Source delgada sobre KeiSource: delega
 ├── api/
 │   ├── ApiClient.kt       # Endpoints, headers, paginación, reintentos
+│   ├── CoverUrl.kt        # Portadas: host público, no espejo con 403
+│   ├── NuxtPayload.kt     # Detalle/lector SSR: payload __NUXT_DATA__
 │   ├── ApiErrors.kt       # Errores tipados (red, HTTP, sesión, CF)
 │   └── Session.kt         # Sesión/Cloudflare separados, sin credenciales
 ├── dto/Dtos.kt            # DTOs tolerantes (ver abajo)
 ├── mapper/Mappers.kt      # DTO -> SManga/SChapter/Page, filtro local
 ├── search/Search.kt       # Cadena de estrategias de búsqueda
+├── search/CatalogoLocal.kt # Sin buscador: catálogo cacheado + filtro
 ├── Filters.kt             # Orden (incl. ranking/tendencia), estado
 ├── Preferences.kt         # Espejo, idioma
 └── ScrapingFallback.kt    # Fallback de scraping, marcado y aislado

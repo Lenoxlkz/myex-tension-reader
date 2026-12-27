@@ -40,6 +40,10 @@ Abraham las crea directo en GitHub Secrets desde el teléfono.
   la de Keiyoushi (o la 1.6.2 anterior) antes de instalar esta.
 - **Icono**: logo oficial del sitio (`olympusxyz.com/olympus-logo-180.webp`)
   en `src/main/res/mipmap-*/ic_launcher.png`.
+- **PKCS12**: el keystore ignora un `-keypass` distinto al del
+  almacén; la clave queda protegida con la contraseña del almacén
+  y al firmar se pasa esa misma como contraseña de clave
+  (`KEY_PASSWORD` desde `secrets.KEYSTORE_PASSWORD` en el workflow).
 - **No se publica índice sin APK firmado real**: hasta correr el
   workflow de release, la rama `repo` no existe y la URL de arriba aún
   no sirve. Eso es honesto a propósito.

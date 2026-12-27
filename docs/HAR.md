@@ -57,3 +57,7 @@ fixtures:
 Las cookies/tokens de un HAR **se ignoran, no se usan y se limpian**. Si una
 prueba de red necesita sesión, se hace en el navegador de quien captura, no
 reutilizando credenciales ajenas en código ni en fixtures.
+
+> Patrón real: capturar **con cuerpos de respuesta**; sin cuerpos no
+> hay DTOs inferibles. Lo no capturado va `NotWired` o parser puente
+> documentado, nunca endpoints inventados. Ver docs/PATRONES.md.
