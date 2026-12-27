@@ -101,10 +101,10 @@ class SortByFilter(
     title: String,
     private val properties: List<SortProperty>,
 ) : Filter.Sort(
-        title,
-        properties.map { it.name }.toTypedArray(),
-        Selection(0, ascending = false),
-    ) {
+    title,
+    properties.map { it.name }.toTypedArray(),
+    Selection(0, ascending = false),
+) {
     val selected: String
         get() = properties[state!!.index].value
 }
