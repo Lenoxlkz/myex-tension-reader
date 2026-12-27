@@ -1,0 +1,36 @@
+name: Crear clave de firma (una sola vez)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  crear-clave:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Generar keystore con los secretos de Abraham
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD" || {
+            echo "Faltan secretos KEYSTORE_PASSWORD, KEY_ALIAS o KEY_PASSWORD"; exit 1; }
+          keytool -genkeypair -v \
+            -keystore signingkey.jks \
+            -alias "$KEY_ALIAS" \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -dname "CN=Lenoxlkz, O=MyEx, C=CR"
+          base64 -w0 signingkey.jks > keystore-base64.txt
+          echo "Clave creada. Descarga el artefacto, pega su contenido como secreto KEYSTORE_BASE64 y guarda respaldo. No vuelvas a correr este workflow."
+      - name: Subir keystore en base64 (descargar ya)
+        uses: actions/upload-artifact@v4
+        with:
+          name: keystore-base64
+          path: keystore-base64.txt
+          retention-days: 1
