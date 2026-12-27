@@ -1,14 +1,21 @@
 package eu.kanade.tachiyomi.extension.es.demo
 
 import eu.kanade.tachiyomi.extension.es.demo.dto.ChapterDto
+import eu.kanade.tachiyomi.extension.es.demo.dto.LatestDto
 import eu.kanade.tachiyomi.extension.es.demo.dto.MangaDetailDto
 import eu.kanade.tachiyomi.extension.es.demo.dto.MangaSummaryDto
+import eu.kanade.tachiyomi.extension.es.demo.dto.PageDto
 import eu.kanade.tachiyomi.extension.es.demo.dto.PopularDto
 import eu.kanade.tachiyomi.extension.es.demo.dto.PredictiveSearchDto
+import eu.kanade.tachiyomi.extension.es.demo.dto.RankingDto
+import eu.kanade.tachiyomi.extension.es.demo.dto.SearchDto
+import eu.kanade.tachiyomi.extension.es.demo.dto.TrendingDto
 import eu.kanade.tachiyomi.extension.es.demo.mapper.filtrarLocal
-import eu.kanade.tachiyomi.extension.es.demo.mapper.toSummaryOrNull
+import eu.kanade.tachiyomi.extension.es.demo.mapper.toPage
 import eu.kanade.tachiyomi.extension.es.demo.mapper.toSChapter
 import eu.kanade.tachiyomi.extension.es.demo.mapper.toSManga
+import eu.kanade.tachiyomi.extension.es.demo.mapper.toSummaryOrNull
+import keiyoushi.source.model.SManga
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -16,10 +23,13 @@ import org.junit.Test
 
 /** Pruebas con fixtures saneados: sin red, sin cookies, sin tokens. */
 class MapperTest {
-    private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+    private val json =
+        Json {
+            ignoreUnknownKeys = true
+            coerceInputValues = true
+        }
 
-    private fun fixture(name: String): String =
-        checkNotNull(javaClass.getResource("/fixtures/$name")).readText()
+    private fun fixture(name: String): String = checkNotNull(javaClass.getResource("/fixtures/$name")).readText()
 
     @Test
     fun `populares tolera campos nuevos y mapea`() {
@@ -28,6 +38,32 @@ class MapperTest {
         val manga = dto.items.single().toSManga()
         assertEquals("Obra ficticia", manga.title)
         assertEquals("/manga/obra-ficticia", manga.url)
+        assertEquals("https://example.com/cover.jpg", manga.thumbnailUrl)
+    }
+
+    @Test
+    fun `recientes ranking tendencia y busqueda mapean listas`() {
+        val latest = json.decodeFromString<LatestDto>(fixture("latest.json"))
+        assertEquals("obra-reciente", latest.items.single().slug)
+        val ranking = json.decodeFromString<RankingDto>(fixture("ranking.json"))
+        assertEquals(9.5, ranking.items.single().rating!!, 0.0)
+        assertTrue(ranking.hasNext)
+        val trending = json.decodeFromString<TrendingDto>(fixture("trending.json"))
+        assertEquals(
+            "Obra tendencia",
+            trending.items
+                .single()
+                .toSManga()
+                .title,
+        )
+        val search = json.decodeFromString<SearchDto>(fixture("search.json"))
+        assertEquals(
+            "/manga/obra-buscada",
+            search.items
+                .single()
+                .toSManga()
+                .url,
+        )
     }
 
     @Test
@@ -35,7 +71,9 @@ class MapperTest {
         val dto = json.decodeFromString<MangaDetailDto>(fixture("detail.json"))
         val manga = dto.toSManga()
         assertEquals("Autora Ficticia", manga.author)
-        assertEquals("Acción, Drama", manga.genre)
+        assertEquals(listOf("Acción", "Drama"), manga.genres)
+        assertEquals(SManga.Status.ONGOING, manga.status)
+        assertTrue(manga.initialized)
     }
 
     @Test
@@ -47,11 +85,12 @@ class MapperTest {
 
     @Test
     fun `filtro local ignora tildes y duplicados`() {
-        val pool = listOf(
-            MangaSummaryDto(id = "1", slug = "accion-total", title = "Acción total"),
-            MangaSummaryDto(id = "1", slug = "accion-total", title = "Acción total"),
-            MangaSummaryDto(id = "2", slug = "drama", title = "Drama"),
-        )
+        val pool =
+            listOf(
+                MangaSummaryDto(id = "1", slug = "accion-total", title = "Acción total"),
+                MangaSummaryDto(id = "1", slug = "accion-total", title = "Acción total"),
+                MangaSummaryDto(id = "2", slug = "drama", title = "Drama"),
+            )
         assertEquals(1, filtrarLocal(pool, "accion").size)
     }
 
@@ -59,5 +98,16 @@ class MapperTest {
     fun `capitulos sin titulo usan el numero`() {
         val chapters = json.decodeFromString<List<ChapterDto>>(fixture("chapters.json"))
         assertEquals("Capítulo 2.0", chapters[1].toSChapter().name)
+        assertEquals(1.0, chapters[0].toSChapter().number!!, 0.0)
+    }
+
+    @Test
+    fun `paginas mapean indice e imagen`() {
+        val pages =
+            json
+                .decodeFromString<List<PageDto>>(fixture("pages.json"))
+                .map { it.toPage() }
+        assertEquals(listOf(0, 1), pages.map { it.index })
+        assertEquals("https://example.com/p1.jpg", pages[1].imageUrl)
     }
 }

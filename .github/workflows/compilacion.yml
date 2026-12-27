@@ -23,7 +23,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
@@ -33,5 +32,24 @@ jobs:
           MOD=":$(echo '${{ inputs.extension }}' | tr '/' ':')"
           echo "modulo=$MOD" >> "$GITHUB_OUTPUT"
           echo "Módulo: $MOD"
-      - name: Pruebas unitarias de la extensión
-        run: gradle "${{ steps.modulo.outputs.modulo }}:testDebugUnitTest" --stacktrace
+      - name: Checkout keiyoushi fijado
+        uses: actions/checkout@v4
+        with:
+          repository: keiyoushi/extensions-source
+          ref: b7e8d357b1ede708f592bac9c6256c49302af900
+          path: .keiyoushi
+      - name: Sincronizar extensión en el monorepo
+        run: |
+          python3 scripts/sync-keiyoushi.py \
+            --extension "${{ inputs.extension }}" \
+            --keiyoushi-dir .keiyoushi
+      - name: Compilar APK (debug, sin clave de publicación)
+        working-directory: .keiyoushi
+        run: |
+          MOD=":src:$(echo '${{ inputs.extension }}' | cut -d/ -f2):$(echo '${{ inputs.extension }}' | cut -d/ -f3)"
+          ./gradlew "$MOD:assembleDebug" --stacktrace
+      - name: Subir APK como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-apk
+          path: .keiyoushi/src/**/build/outputs/apk/debug/*.apk

@@ -53,7 +53,8 @@ def main() -> None:
     meta_path = out / "extension.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     meta.update(name=args.name, lang=args.lang, package=new_pkg,
-                baseUrl=args.base_url.rstrip("/"), version="1.0.0")
+                baseUrl=args.base_url.rstrip("/"), version="1.0.0",
+                versionCode=1, publish=False)
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     for src_root in ("src/main/kotlin", "src/test/kotlin"):

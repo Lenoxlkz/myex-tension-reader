@@ -48,22 +48,29 @@ class Searcher(
     private val api: ApiClient,
     private val config: SearchConfig = SearchConfig(),
 ) {
-    suspend fun search(page: Int, query: String, filters: Map<String, String> = emptyMap()): SearchDto {
+    suspend fun search(
+        page: Int,
+        query: String,
+        filters: Map<String, String> = emptyMap(),
+    ): SearchDto {
         if (query.isBlank()) return api.popular(page)
         var lastError: Exception? = null
         for (strategy in config.strategies) {
             try {
-                val result = when (strategy) {
-                    SearchStrategy.API -> api.search(page, query, filters)
-                    SearchStrategy.PREDICTIVE -> predictive(query)
-                    SearchStrategy.WEB_HTML -> webHtml(query)
-                    SearchStrategy.LOCAL_FILTER -> localFilter(query)
-                }
+                val result =
+                    when (strategy) {
+                        SearchStrategy.API -> api.search(page, query, filters)
+                        SearchStrategy.PREDICTIVE -> predictive(query)
+                        SearchStrategy.WEB_HTML -> webHtml(query)
+                        SearchStrategy.LOCAL_FILTER -> localFilter(query)
+                    }
                 if (result.items.isNotEmpty()) return result
             } catch (e: Exception) {
                 if (e is eu.kanade.tachiyomi.extension.es.demo.api.ApiException.SessionRequired ||
                     e is eu.kanade.tachiyomi.extension.es.demo.api.ApiException.Challenge
-                ) throw e
+                ) {
+                    throw e
+                }
                 lastError = e
             }
         }

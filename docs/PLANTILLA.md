@@ -87,12 +87,19 @@ Sin PC no pasa nada: GitHub Actions hace el trabajo.
 - **`compilacion.yml`** (manual, pestaña Actions): JDK 17 + Android SDK
   en el runner y `testDebugUnitTest` del módulo elegido.
 
-> Honestidad: `KeiSource` y el stub de la API viven en el monorepo
-> keiyoushi/extensions-source (`core/` y `stub/`), no como dependencia
-> pública. La compilación completa de una extensión ocurre al
-> integrarla ahí; este repo deja el entorno de Actions listo y verifica
-> todo lo verificable sin ese monorepo. Firmas de `KeiSource`
-> verificadas contra su documentación el 2026-12-26
-> (`getPopularMangaList`, `getLatestMangaList`, `getSearchMangaList`,
-> `getMangaUpdate` con `SMangaUpdate`, `getPageList`;
-> `name`/`lang`/`baseUrl` los genera el DSL `keiyoushi { source {} }`).
+> Honestidad: `KeiSource` vive en el monorepo keiyoushi/extensions-source
+> (`core/`, `compiler/` KSP y el plugin `kei.plugins.extension`), no como
+> dependencia pública. La compilación real sincroniza la extensión dentro
+> de un checkout fijado de ese monorepo con `scripts/sync-keiyoushi.py` y
+> compila ahí; ver docs/COMPILACION.md, incluido el cambio de workflow
+> pendiente de aplicar a mano. Firmas y modelos (`keiyoushi.source.model.*`,
+> `@Source`) verificados contra el pin el 2026-12-27.
+
+## Pipeline HAR -> extensión
+
+HAR guiado (docs/HAR.md) -> rae-web genera OpenAPI saneado ->
+`scripts/openapi-to-kotlin.py` genera DTOs y cliente Kotlin tipados ->
+mapeadores y cadena de búsqueda de la plantilla -> sincronizar en
+keiyoushi y compilar APK. Pruebas del pipeline:
+`python3 scripts/test_pipeline.py`. Índice de publicación:
+`scripts/generate-index.py` (la demo lleva `publish: false`).

@@ -1,0 +1,15 @@
+{
+  "baseUrl": "https://zonaolympus.unlimitedcalculators.com",
+  "contentWarning": "MIXED",
+  "lang": "es",
+  "name": "Olympus",
+  "nsfw": false,
+  "package": "eu.kanade.tachiyomi.extension.es.olympus",
+  "publish": false,
+  "searchStrategies": [
+    "LOCAL_FILTER"
+  ],
+  "status": "enchufado-detalle-paginas-har-v2",
+  "version": "1.1.0",
+  "versionCode": 2
+}

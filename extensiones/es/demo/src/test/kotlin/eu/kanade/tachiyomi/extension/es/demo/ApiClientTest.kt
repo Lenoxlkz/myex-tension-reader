@@ -16,17 +16,27 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /** Cliente probado con respuestas simuladas, sin red real. */
 class ApiClientTest {
-    private fun clientReturning(code: Int, body: String, calls: AtomicInteger? = null): ApiClient {
-        val http = OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
-            calls?.incrementAndGet()
-            Response.Builder()
-                .request(chain.request())
-                .protocol(Protocol.HTTP_1_1)
-                .code(code)
-                .message("test")
-                .body(body.toResponseBody("application/json".toMediaType()))
-                .build()
-        }).build()
+    private fun clientReturning(
+        code: Int,
+        body: String,
+        calls: AtomicInteger? = null,
+    ): ApiClient {
+        val http =
+            OkHttpClient
+                .Builder()
+                .addInterceptor(
+                    Interceptor { chain ->
+                        calls?.incrementAndGet()
+                        Response
+                            .Builder()
+                            .request(chain.request())
+                            .protocol(Protocol.HTTP_1_1)
+                            .code(code)
+                            .message("test")
+                            .body(body.toResponseBody("application/json".toMediaType()))
+                            .build()
+                    },
+                ).build()
         return ApiClient("https://example.com", http, minIntervalMs = 0)
     }
 

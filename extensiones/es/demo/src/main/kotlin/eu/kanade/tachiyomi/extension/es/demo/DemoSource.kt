@@ -4,14 +4,15 @@ import eu.kanade.tachiyomi.extension.es.demo.api.ApiClient
 import eu.kanade.tachiyomi.extension.es.demo.mapper.toPage
 import eu.kanade.tachiyomi.extension.es.demo.mapper.toSChapter
 import eu.kanade.tachiyomi.extension.es.demo.mapper.toSManga
-import eu.kanade.tachiyomi.source.model.FilterList
-import eu.kanade.tachiyomi.source.model.MangasPage
-import eu.kanade.tachiyomi.source.model.Page
-import eu.kanade.tachiyomi.source.model.SChapter
-import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.extension.es.demo.search.SearchConfig
 import eu.kanade.tachiyomi.extension.es.demo.search.Searcher
+import eu.kanade.tachiyomi.source.model.FilterList
+import keiyoushi.annotation.Source
 import keiyoushi.source.KeiSource
+import keiyoushi.source.model.MangasPage
+import keiyoushi.source.model.Page
+import keiyoushi.source.model.SChapter
+import keiyoushi.source.model.SManga
 import keiyoushi.source.model.SMangaUpdate
 import kotlinx.serialization.json.JsonElement
 
@@ -19,21 +20,22 @@ import kotlinx.serialization.json.JsonElement
  * Source delgada sobre KeiSource: delega en ApiClient y mapea DTOs.
  * No parsea HTML ni conoce endpoints.
  *
- * Firmas verificadas contra docs/keisource.md de keiyoushi/extensions-source
- * (2026-12-26): getPopularMangaList, getLatestMangaList, getSearchMangaList,
- * getMangaUpdate y getPageList son los métodos obligatorios.
+ * Firmas contra keiyoushi/extensions-source (pin en docs/COMPILACION.md):
+ * getPopularMangaList, getLatestMangaList, getSearchMangaList,
+ * getMangaUpdate y getPageList son los métodos obligatorios; los modelos
+ * son keiyoushi.source.model.* (no los de extensions-lib).
  *
  * `name`, `lang` y `baseUrl` NO se declaran aquí: los genera el DSL
- * `keiyoushi { source { ... } }` del build.gradle.kts al integrar la
- * extensión en el repo de extensiones (declarar `lang` en la clase es un
- * error fatal de KSP). Por eso la clase es abstracta: el codegen crea la
- * subclase concreta con esos valores. `supportsLatest` ya es true por
- * defecto en KeiSource.
+ * `keiyoushi { source { ... } }` del build.gradle.kts que produce
+ * scripts/sync-keiyoushi.py al sincronizar dentro del monorepo
+ * (declarar `lang` en la clase es un error fatal de KSP). Por eso la
+ * clase es abstracta y lleva @Source: el codegen crea la subclase
+ * concreta `keiyoushi.source.Generated` con esos valores.
  *
  * La demo no apunta a ningún sitio real: los endpoints son ficticios.
  */
+@Source
 abstract class DemoSource : KeiSource() {
-
     private val api by lazy { ApiClient(baseUrl, client) }
 
     /**
@@ -64,7 +66,11 @@ abstract class DemoSource : KeiSource() {
         return MangasPage(dto.items.map { it.toSManga() }, dto.hasNext)
     }
 
-    override suspend fun getSearchMangaList(page: Int, query: String, filters: FilterList): MangasPage {
+    override suspend fun getSearchMangaList(
+        page: Int,
+        query: String,
+        filters: FilterList,
+    ): MangasPage {
         val dto = searcher.search(page, query, filters.toQueryParams())
         return MangasPage(dto.items.map { it.toSManga() }, dto.hasNext)
     }
@@ -98,6 +104,5 @@ abstract class DemoSource : KeiSource() {
         },
     )
 
-    override suspend fun getPageList(chapter: SChapter): List<Page> =
-        api.pages(chapter.url.substringAfterLast('/')).map { it.toPage() }
+    override suspend fun getPageList(chapter: SChapter): List<Page> = api.pages(chapter.url.substringAfterLast('/')).map { it.toPage() }
 }
