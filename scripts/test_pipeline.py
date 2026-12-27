@@ -189,6 +189,33 @@ class PipelineTest(unittest.TestCase):
             self.assertEqual(entries[0]["sources"][0]["id"],
                              str(index.source_id("Demo", "es")))
 
+    def test_tienda_v2_repo_y_legacy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            ext = root / "extensiones/es/olympus"
+            ext.mkdir(parents=True)
+            (ext / "extension.json").write_text(json.dumps({
+                "name": "Olympus", "lang": "es", "publish": True,
+                "package": "eu.kanade.tachiyomi.extension.es.olympus",
+                "baseUrl": "https://example.com", "versionCode": 2,
+                "versionName": "1.6.2", "contentWarning": "MIXED",
+                "apk": "tachiyomi-es.olympus-v1.6.2-release.apk",
+            }), encoding="utf-8")
+            store = root / "store"
+            index.write_store(root, store, "https://example.com/repo", "a" * 64,
+                              {"versionCode": 106002}, icon=True)
+            v2 = json.loads((store / "index.json").read_text(encoding="utf-8"))
+            entry = v2["extensionList"]["extensions"][0]
+            self.assertEqual(v2["signingKey"], "a" * 64)
+            self.assertEqual(entry["versionCode"], 106002)
+            self.assertEqual(entry["extensionLib"], "1.6")
+            self.assertTrue(entry["resources"]["apkUrl"].endswith("/apk/" + entry["resources"]["apkUrl"].rsplit("/", 1)[1]))
+            repo = json.loads((store / "repo.json").read_text(encoding="utf-8"))
+            self.assertEqual(repo["meta"]["signingKeyFingerprint"], "a" * 64)
+            self.assertEqual(repo["index_v2"], "https://example.com/repo/index.json")
+            legacy = json.loads((store / "index.min.json").read_text(encoding="utf-8"))
+            self.assertEqual(legacy[0]["code"], 106002)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
