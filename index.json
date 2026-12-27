@@ -10,20 +10,20 @@
   "extensionList": {
     "extensions": [
       {
-        "name": "Olympus",
-        "packageName": "eu.kanade.tachiyomi.extension.es.olympus",
+        "name": "Olympus Scanlation",
+        "packageName": "eu.kanade.tachiyomi.extension.es.olympusscanlation",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Lenoxlkz/myex-tension-reader/repo/apk/tachiyomi-es.olympus-v1.6.2-release.apk",
-          "iconUrl": "https://raw.githubusercontent.com/Lenoxlkz/myex-tension-reader/repo/icon/eu.kanade.tachiyomi.extension.es.olympus.png"
+          "apkUrl": "https://raw.githubusercontent.com/Lenoxlkz/myex-tension-reader/repo/apk/tachiyomi-es.olympusscanlation-v1.6.1-release.apk",
+          "iconUrl": "https://raw.githubusercontent.com/Lenoxlkz/myex-tension-reader/repo/icon/eu.kanade.tachiyomi.extension.es.olympusscanlation.png"
         },
         "extensionLib": "1.6",
-        "versionCode": 106002,
-        "versionName": "1.6.2",
+        "versionCode": 106001,
+        "versionName": "1.6.1",
         "contentWarning": "MIXED",
         "sources": [
           {
-            "id": 4629124532272720968,
-            "name": "Olympus",
+            "id": 1596411039134168890,
+            "name": "Olympus Scanlation",
             "language": "es",
             "homeUrl": "https://zonaolympus.unlimitedcalculators.com"
           }
