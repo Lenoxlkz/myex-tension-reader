@@ -118,20 +118,19 @@ class GeneratedOlympusApiAdapter(
     }
 
     /** Catálogo completo cacheado: búsqueda local y mapa id<->slug. */
-    private suspend fun seriesList(): List<MangaSummaryDto> =
-        seriesListCache ?: generated
-            .getDetalleSeriesList()
-            .data
-            .filter { it.type == "comic" }
-            .map { item ->
-                MangaSummaryDto(
-                    id = item.id.toString(),
-                    slug = item.slug,
-                    title = item.name,
-                    coverUrl = absolute(item.cover),
-                    type = item.type,
-                )
-            }.also { seriesListCache = it }
+    private suspend fun seriesList(): List<MangaSummaryDto> = seriesListCache ?: generated
+        .getDetalleSeriesList()
+        .data
+        .filter { it.type == "comic" }
+        .map { item ->
+            MangaSummaryDto(
+                id = item.id.toString(),
+                slug = item.slug,
+                title = item.name,
+                coverUrl = absolute(item.cover),
+                type = item.type,
+            )
+        }.also { seriesListCache = it }
 
     /**
      * Compatibilidad con la biblioteca heredada de Keiyoushi: esa
