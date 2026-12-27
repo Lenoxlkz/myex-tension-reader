@@ -42,7 +42,7 @@ jobs:
         env:
           KEY_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           MOD=":src:$(echo '${{ inputs.extension }}' | cut -d/ -f2):$(echo '${{ inputs.extension }}' | cut -d/ -f3)"
           ./gradlew "$MOD:assembleRelease" --stacktrace
