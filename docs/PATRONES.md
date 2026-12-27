@@ -60,7 +60,7 @@ source ID = MD5("<nombre>/<lang>/<versionId>")  (primeros 8 bytes, signo limpio)
   URL absolutas del espejo y subir el tamaño del thumbnail si el
   sitio sirve tamaños (`/img/120/` → `/img/360/`).
 - Verificar anónimo (sin cookies, UA tipo Mihon) cada host y tamaño
-  antes de fijarlos. Código: `api/CoverUrl.kt` en la demo.
+  antes de fijarlos. Código: `api/CoverUrls.kt` en la demo.
 
 ## Detalle y lector SSR (payload Nuxt)
 
