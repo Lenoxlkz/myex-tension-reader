@@ -109,11 +109,11 @@ class DetailDto(
         description = this@DetailDto.description
         altTitles = otherNames.filter { it.isNotBlank() }
         status =
-        when (this@DetailDto.status) {
-            "publicandose" -> SManga.Status.ONGOING
-            "finalizado" -> SManga.Status.COMPLETED
-            else -> SManga.Status.UNKNOWN
-        }
+            when (this@DetailDto.status) {
+                "publicandose" -> SManga.Status.ONGOING
+                "finalizado" -> SManga.Status.COMPLETED
+                else -> SManga.Status.UNKNOWN
+            }
         genres = categories.flatMap { it.values }.map { it.trim() }.filter { it.isNotEmpty() }
         author = authors.joinToString { it.name }.ifEmpty { null }
         artist = artists.joinToString { it.name }.ifEmpty { null }

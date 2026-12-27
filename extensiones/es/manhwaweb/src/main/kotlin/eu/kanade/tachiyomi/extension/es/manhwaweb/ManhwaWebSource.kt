@@ -141,8 +141,7 @@ abstract class ManhwaWebSource : KeiSource() {
             .mapIndexed { index, image -> Page(index, imageUrl = image) }
     }
 
-    private suspend fun detail(realId: String): DetailDto =
-        client.get("$apiUrl/manhwa/see/$realId", Fetch.XHR).parseAs<DetailDto>()
+    private suspend fun detail(realId: String): DetailDto = client.get("$apiUrl/manhwa/see/$realId", Fetch.XHR).parseAs<DetailDto>()
 
     companion object {
         /** real_id desde `manhwa/<real_id>`, `/manga/<real_id>` o pelado. */
