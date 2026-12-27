@@ -36,7 +36,6 @@ import kotlinx.serialization.json.JsonElement
  */
 @Source
 abstract class DemoSource : KeiSource() {
-
     private val api by lazy { ApiClient(baseUrl, client) }
 
     /**
@@ -67,7 +66,11 @@ abstract class DemoSource : KeiSource() {
         return MangasPage(dto.items.map { it.toSManga() }, dto.hasNext)
     }
 
-    override suspend fun getSearchMangaList(page: Int, query: String, filters: FilterList): MangasPage {
+    override suspend fun getSearchMangaList(
+        page: Int,
+        query: String,
+        filters: FilterList,
+    ): MangasPage {
         val dto = searcher.search(page, query, filters.toQueryParams())
         return MangasPage(dto.items.map { it.toSManga() }, dto.hasNext)
     }
@@ -101,6 +104,5 @@ abstract class DemoSource : KeiSource() {
         },
     )
 
-    override suspend fun getPageList(chapter: SChapter): List<Page> =
-        api.pages(chapter.url.substringAfterLast('/')).map { it.toPage() }
+    override suspend fun getPageList(chapter: SChapter): List<Page> = api.pages(chapter.url.substringAfterLast('/')).map { it.toPage() }
 }

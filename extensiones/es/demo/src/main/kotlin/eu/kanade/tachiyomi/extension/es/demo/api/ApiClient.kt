@@ -29,21 +29,31 @@ class ApiClient(
     private val session: SessionProvider = NoSession,
     private val minIntervalMs: Long = 350,
 ) {
-    private val json = Json {
-        ignoreUnknownKeys = true
-        isLenient = true
-        coerceInputValues = true
-    }
+    private val json =
+        Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+            coerceInputValues = true
+        }
 
     @Volatile private var lastRequestAt = 0L
 
     suspend fun popular(page: Int): PopularDto = get("/api/popular", mapOf("page" to page.toString()))
+
     suspend fun latest(page: Int): LatestDto = get("/api/latest", mapOf("page" to page.toString()))
-    suspend fun ranking(page: Int, period: String = "week"): RankingDto =
-        get("/api/ranking", mapOf("page" to page.toString(), "period" to period))
+
+    suspend fun ranking(
+        page: Int,
+        period: String = "week",
+    ): RankingDto = get("/api/ranking", mapOf("page" to page.toString(), "period" to period))
+
     suspend fun trending(page: Int): TrendingDto = get("/api/trending", mapOf("page" to page.toString()))
-    suspend fun search(page: Int, query: String, filters: Map<String, String> = emptyMap()): SearchDto =
-        get("/api/search", mapOf("page" to page.toString(), "q" to query) + filters)
+
+    suspend fun search(
+        page: Int,
+        query: String,
+        filters: Map<String, String> = emptyMap(),
+    ): SearchDto = get("/api/search", mapOf("page" to page.toString(), "q" to query) + filters)
 
     /**
      * Buscador predictivo/instantáneo del sitio (autocompletado de su
@@ -51,17 +61,21 @@ class ApiClient(
      * captura en el HAR lo que pide el buscador en vivo al escribir.
      * Ajusta ruta y parámetro (`q`, `query`, `term`, `keyword`...) al real.
      */
-    suspend fun predictiveSearch(query: String): PredictiveSearchDto =
-        get("/api/search/suggest", mapOf("q" to query))
+    suspend fun predictiveSearch(query: String): PredictiveSearchDto = get("/api/search/suggest", mapOf("q" to query))
 
     /** FALLBACK: HTML crudo de la búsqueda web, para ScrapingFallback. */
-    suspend fun searchHtml(query: String): String =
-        executeWithRetry("/buscar", mapOf("q" to query))
+    suspend fun searchHtml(query: String): String = executeWithRetry("/buscar", mapOf("q" to query))
+
     suspend fun detail(slug: String): MangaDetailDto = get("/api/manga/$slug")
+
     suspend fun chapters(slug: String): List<ChapterDto> = get("/api/manga/$slug/chapters")
+
     suspend fun pages(chapterId: String): List<PageDto> = get("/api/chapter/$chapterId/pages")
 
-    private suspend inline fun <reified T> get(path: String, query: Map<String, String> = emptyMap()): T {
+    private suspend inline fun <reified T> get(
+        path: String,
+        query: Map<String, String> = emptyMap(),
+    ): T {
         val body = executeWithRetry(path, query)
         return try {
             json.decodeFromString<T>(body)
@@ -70,7 +84,10 @@ class ApiClient(
         }
     }
 
-    private suspend fun executeWithRetry(path: String, query: Map<String, String>): String {
+    private suspend fun executeWithRetry(
+        path: String,
+        query: Map<String, String>,
+    ): String {
         var lastError: Exception? = null
         repeat(MAX_ATTEMPTS) { attempt ->
             try {
@@ -86,21 +103,32 @@ class ApiClient(
         throw lastError ?: ApiException.Network(IOException("Sin respuesta"))
     }
 
-    private suspend fun execute(path: String, query: Map<String, String>): String {
+    private suspend fun execute(
+        path: String,
+        query: Map<String, String>,
+    ): String {
         throttle()
-        val url = (baseUrl.trimEnd('/') + path).toHttpUrl().newBuilder().apply {
-            query.forEach { (k, v) -> addQueryParameter(k, v) }
-        }.build()
-        val request = Request.Builder().url(url)
-            .header("Accept", "application/json")
-            .header("Referer", "$baseUrl/")
-            .apply { session.sessionHeaders().forEach { (k, v) -> header(k, v) } }
-            .build()
-        val response = try {
-            http.newCall(request).execute()
-        } catch (e: IOException) {
-            throw ApiException.Network(e)
-        }
+        val url =
+            (baseUrl.trimEnd('/') + path)
+                .toHttpUrl()
+                .newBuilder()
+                .apply {
+                    query.forEach { (k, v) -> addQueryParameter(k, v) }
+                }.build()
+        val request =
+            Request
+                .Builder()
+                .url(url)
+                .header("Accept", "application/json")
+                .header("Referer", "$baseUrl/")
+                .apply { session.sessionHeaders().forEach { (k, v) -> header(k, v) } }
+                .build()
+        val response =
+            try {
+                http.newCall(request).execute()
+            } catch (e: IOException) {
+                throw ApiException.Network(e)
+            }
         response.use {
             val body = it.body?.string().orEmpty()
             when {

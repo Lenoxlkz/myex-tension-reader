@@ -95,6 +95,20 @@ esta etapa se deja abierto a propósito.
 
 Pruebas del pipeline (sin red): `python3 scripts/test_pipeline.py`.
 
+## Formato spotless/ktlint
+
+El run de compilación de la demo llegó hasta
+`:src:es:demo:spotlessKotlinCheck` y falló por formato. Desde
+2026-12-27 demo y olympus (main+test) están formateadas con ktlint
+1.8.0 —la versión del pin— y el `.editorconfig` de keiyoushi
+(copiado en la raíz de este repo para verificar localmente; al
+sincronizar manda el del monorepo). Lo generado por
+`openapi-to-kotlin.py` nace ya en ese formato. Verificación local
+sin PC de Abraham: JRE + ktlint descargados fuera del repo,
+`ktlint "extensiones/**/*.kt"` sin violaciones. Ojo: eso prueba
+formato, no compilación; la compilación real sigue siendo el
+workflow manual (primero demo, luego olympus).
+
 ## Índice de publicación
 
 `scripts/generate-index.py --out index.min.json` genera el índice legacy

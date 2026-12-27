@@ -25,13 +25,14 @@ fun MangaDetailDto.toSManga(): SManga = SManga(
     artist = artist,
     description = description,
     genres = genres,
-    status = when (status?.lowercase()) {
-        "ongoing", "en curso" -> SManga.Status.ONGOING
-        "completed", "completado" -> SManga.Status.COMPLETED
-        "hiatus", "pausado" -> SManga.Status.ON_HIATUS
-        "cancelled", "cancelado" -> SManga.Status.CANCELLED
-        else -> SManga.Status.UNKNOWN
-    },
+    status =
+        when (status?.lowercase()) {
+            "ongoing", "en curso" -> SManga.Status.ONGOING
+            "completed", "completado" -> SManga.Status.COMPLETED
+            "hiatus", "pausado" -> SManga.Status.ON_HIATUS
+            "cancelled", "cancelado" -> SManga.Status.CANCELLED
+            else -> SManga.Status.UNKNOWN
+        },
     initialized = true,
 )
 
@@ -52,16 +53,19 @@ fun SuggestionDto.toSummaryOrNull(): MangaSummaryDto? {
     return MangaSummaryDto(id = id.ifBlank { destino }, slug = destino, title = title, coverUrl = coverUrl)
 }
 
-private fun normalizar(texto: String): String =
-    java.text.Normalizer.normalize(texto.lowercase(), java.text.Normalizer.Form.NFD)
-        .replace(Regex("\\p{Mn}+"), "")
+private fun normalizar(texto: String): String = java.text.Normalizer
+    .normalize(texto.lowercase(), java.text.Normalizer.Form.NFD)
+    .replace(Regex("\\p{Mn}+"), "")
 
 /**
  * Último recurso de búsqueda: filtrar localmente sobre listas ya conocidas
  * (populares/recientes/ranking/tendencia). Límites: solo encuentra lo que
  * esas listas traigan en las páginas consultadas; no es búsqueda del sitio.
  */
-fun filtrarLocal(items: List<MangaSummaryDto>, query: String): List<MangaSummaryDto> {
+fun filtrarLocal(
+    items: List<MangaSummaryDto>,
+    query: String,
+): List<MangaSummaryDto> {
     val q = normalizar(query.trim())
     if (q.isBlank()) return emptyList()
     return items.distinctBy { it.slug }.filter { normalizar(it.title).contains(q) }

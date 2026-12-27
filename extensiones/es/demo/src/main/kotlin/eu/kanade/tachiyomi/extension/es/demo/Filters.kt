@@ -4,17 +4,19 @@ import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 
 /** Filtros de búsqueda; cada uno sabe traducirse a parámetros de la API. */
-class SortFilter : Filter.Select<String>(
-    "Orden",
-    arrayOf("Relevancia", "Populares", "Recientes", "Ranking", "Tendencia"),
-) {
+class SortFilter :
+    Filter.Select<String>(
+        "Orden",
+        arrayOf("Relevancia", "Populares", "Recientes", "Ranking", "Tendencia"),
+    ) {
     fun toParam(): String = arrayOf("relevance", "popular", "latest", "ranking", "trending")[state]
 }
 
-class StatusFilter : Filter.Select<String>(
-    "Estado",
-    arrayOf("Todos", "En curso", "Completado", "Pausado"),
-) {
+class StatusFilter :
+    Filter.Select<String>(
+        "Estado",
+        arrayOf("Todos", "En curso", "Completado", "Pausado"),
+    ) {
     fun toParam(): String? = arrayOf(null, "ongoing", "completed", "hiatus")[state]
 }
 
