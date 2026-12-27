@@ -9,20 +9,20 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /**
- * Parser genérico del adaptador con JSON SINTÉTICO (el HAR de Olympus
- * traía 0 cuerpos de respuesta: no existen respuestas saneadas que
- * usar como fixture). Al recapturar con cuerpos, estos casos se
- * sustituyen por la forma real y el parser por DTOs generados.
+ * Parser puente del adaptador, solo para flujos sin cuerpo en el HAR
+ * v2 (rankings, new-chapters, catálogo). JSON sintético: esos cuerpos
+ * aún no se capturaron. Capítulos/lista/detalle/lector ya van con
+ * DTOs reales (RealPayloadTest).
  */
 class AdapterParserTest {
-
     @Test
     fun `envoltorio data con paginador y campos habituales`() {
-        val body = """
+        val body =
+            """
             {"data":[{"id":7,"slug":"obra-ficticia","title":"Obra ficticia",
             "cover":"https://example.com/c.jpg"}],
             "current_page":1,"last_page":3,"next_page_url":"https://example.com/api?page=2"}
-        """.trimIndent()
+            """.trimIndent()
         val page = OlympusResponseParser.pagedSummaries(body, 1)
         assertEquals("obra-ficticia", page.items.single().slug)
         assertEquals("7", page.items.single().id)
@@ -31,9 +31,10 @@ class AdapterParserTest {
 
     @Test
     fun `array directo y serie anidada en recientes`() {
-        val body = """
+        val body =
+            """
             [{"id":99,"serie":{"slug":"otra-obra","name":"Otra obra"}}]
-        """.trimIndent()
+            """.trimIndent()
         val page = OlympusResponseParser.pagedSummaries(body, 1)
         assertEquals("otra-obra", page.items.single().slug)
         assertEquals("Otra obra", page.items.single().title)
@@ -47,10 +48,11 @@ class AdapterParserTest {
 
     @Test
     fun `capitulos con numero y epoch en segundos`() {
-        val body = """
+        val body =
+            """
             {"data":[{"id":123,"number":4.5,"title":"Capítulo 4.5",
             "created_at":1767225600}]}
-        """.trimIndent()
+            """.trimIndent()
         val chapter = OlympusResponseParser.chapters(body).single()
         assertEquals("123", chapter.id)
         assertEquals(4.5, chapter.number!!, 0.0)

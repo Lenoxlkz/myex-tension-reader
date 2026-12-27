@@ -1,14 +1,13 @@
 package eu.kanade.tachiyomi.extension.es.olympus.dto
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * DTO placeholder tipados de Olympus: la forma interna que consumen la
- * fuente, los mapeadores y la cadena de búsqueda. NO son la forma real de
- * la API de Olympus (aún sin OpenAPI saneado): el adaptador del cliente
- * generado convierte los DTO reales a estos, normalizando envoltorios,
- * paginación, ids y fechas. Campos desconocidos se ignoran y todo lo
- * opcional tiene valor por defecto.
+ * DTO internos que consumen la fuente, los mapeadores y la búsqueda.
+ * El adaptador convierte a estos desde los DTO generados de la API
+ * (`generated/`, OpenAPI saneado HAR v1+v2) y desde el payload SSR
+ * Nuxt de detalle/lector (abajo). Campos desconocidos se ignoran.
  */
 
 @Serializable
@@ -26,9 +25,11 @@ data class MangaSummaryDto(
     val coverUrl: String? = null,
     val rating: Double? = null,
     val updatedAt: Long? = null,
+    /** `comic` o `novel`: forma la ruta real `/series/{type}-{slug}`. */
+    val type: String = "comic",
 )
 
-/** Populares, recientes, ranking, tendencia y búsqueda comparten lista. */
+/** Populares (= ranking), recientes, ranking, tendencia y búsqueda. */
 typealias PopularDto = PagedDto<MangaSummaryDto>
 typealias LatestDto = PagedDto<MangaSummaryDto>
 typealias RankingDto = PagedDto<MangaSummaryDto>
@@ -46,6 +47,7 @@ data class MangaDetailDto(
     val description: String? = null,
     val status: String? = null,
     val genres: List<String> = emptyList(),
+    val type: String = "comic",
 )
 
 @Serializable
@@ -55,6 +57,11 @@ data class ChapterDto(
     val title: String? = null,
     val publishedAt: Long? = null,
     val language: String? = null,
+    /** Nombre crudo del sitio (`name`): número como texto o texto corto. */
+    val name: String? = null,
+    /** Slug y tipo de la serie: forman la ruta real del lector. */
+    val seriesSlug: String? = null,
+    val seriesType: String = "comic",
 )
 
 @Serializable
@@ -64,10 +71,10 @@ data class PageDto(
 )
 
 /**
- * Sugerencias del buscador predictivo/instantáneo: el JSON que devuelve el
- * buscador en vivo mientras escribes, aunque no haya endpoint clásico de
- * búsqueda. Formas típicas: lista directa, o envuelta en
- * `suggestions`/`results`/`data`; el adaptador deja la que Olympus use.
+ * Sugerencias predictivas. Olympus NO tiene buscador ni predictiva
+ * (confirmado por Abraham y sin parámetros en los HAR): estos DTO
+ * quedan solo porque la cadena de búsqueda es plantilla compartida
+ * con la demo; la estrategia PREDICTIVE no se activa en Olympus.
  */
 @Serializable
 data class SuggestionDto(
@@ -75,7 +82,6 @@ data class SuggestionDto(
     val slug: String = id,
     val title: String = "",
     val coverUrl: String? = null,
-    /** URL de la obra si la sugerencia no trae id/slug. */
     val url: String? = null,
 )
 
@@ -87,3 +93,98 @@ data class PredictiveSearchDto(
 ) {
     val items: List<SuggestionDto> get() = suggestions.ifEmpty { results }.ifEmpty { data }
 }
+
+/**
+ * Payload SSR de detalle: `GET /series/{type}-{slug}` (HTML Nuxt,
+ * `__NUXT_DATA__` devalue), rama `data[1]["{ruta}"].data`. No existe
+ * `GET /api/series/{slug}`. Forma real del HAR v2 con cuerpos.
+ * `team` es el equipo de scanlation, no autor/artista: no se mapea
+ * como crédito (documentado en el README de la extensión).
+ */
+@Serializable
+data class OlympusSeriesPayloadDto(
+    val id: Int,
+    val name: String,
+    val summary: String? = null,
+    val slug: String,
+    val status: OlympusNamedDto? = null,
+    @SerialName("view_count")
+    val viewCount: Long? = null,
+    @SerialName("bookmark_count")
+    val bookmarkCount: Long? = null,
+    @SerialName("like_count")
+    val likeCount: Long? = null,
+    val rating: Double? = null,
+    val genres: List<OlympusNamedDto> = emptyList(),
+    @SerialName("created_at")
+    val createdAt: String? = null,
+    val cover: String? = null,
+    @SerialName("cover_srcset")
+    val coverSrcset: String? = null,
+    val team: OlympusTeamDto? = null,
+    val type: String = "comic",
+    @SerialName("first_chapter")
+    val firstChapter: OlympusChapterRefDto? = null,
+    @SerialName("chapter_count")
+    val chapterCount: Int? = null,
+    @SerialName("is_mature")
+    val isMature: Boolean = false,
+)
+
+@Serializable
+data class OlympusNamedDto(
+    val id: Int? = null,
+    val name: String,
+)
+
+@Serializable
+data class OlympusTeamDto(
+    val id: Int? = null,
+    val name: String,
+    val cover: String? = null,
+)
+
+@Serializable
+data class OlympusChapterRefDto(
+    val id: Int,
+    val name: String,
+)
+
+/**
+ * Payload SSR del lector: `GET /series/{type}-{slug}/capitulo/{name}`
+ * (el último segmento observado es el nombre/número del capítulo,
+ * no su id interno). `chapter.pages` son URLs absolutas de imagen
+ * sin query ni firma, en orden de lectura.
+ */
+@Serializable
+data class OlympusReaderPayloadDto(
+    val chapter: OlympusReaderChapterDto,
+    @SerialName("prev_chapter")
+    val prevChapter: OlympusChapterRefDto? = null,
+    @SerialName("next_chapter")
+    val nextChapter: OlympusChapterRefDto? = null,
+    @SerialName("series_id")
+    val seriesId: Int? = null,
+    val comic: OlympusReaderComicDto? = null,
+)
+
+@Serializable
+data class OlympusReaderChapterDto(
+    val id: Int,
+    val name: String,
+    val title: String? = null,
+    @SerialName("published_at")
+    val publishedAt: String? = null,
+    val pages: List<String> = emptyList(),
+    val type: String = "comic",
+    val team: OlympusTeamDto? = null,
+)
+
+@Serializable
+data class OlympusReaderComicDto(
+    val id: Int,
+    val name: String,
+    val slug: String,
+    @SerialName("is_mature")
+    val isMature: Boolean = false,
+)

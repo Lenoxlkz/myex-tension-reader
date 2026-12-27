@@ -1,0 +1,27 @@
+{
+ "data": [
+  {
+   "name": "11",
+   "id": 60879,
+   "published_at": "2023-04-27T14:25:13.000000Z",
+   "team": null,
+   "read_by_auth": false
+  },
+  {
+   "name": "10",
+   "id": 59602,
+   "published_at": "2023-04-18T15:02:42.000000Z",
+   "team": null,
+   "read_by_auth": false
+  }
+ ],
+ "meta": {
+  "current_page": 1,
+  "from": 1,
+  "last_page": 1,
+  "per_page": 40,
+  "to": 11,
+  "total": 11,
+  "read_total": 0
+ }
+}

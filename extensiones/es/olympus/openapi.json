@@ -1,0 +1,922 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Olympus",
+    "description": "Contrato saneado de Olympus: paths/esquemas del HAR v2 con cuerpos (rae-web) + paths del HAR v1 sin cuerpos (rankings, new-chapters, series, genres-statuses: respuesta sin esquema, puente generico). Detalle y lector son SSR Nuxt, no API: no van aqui. Sin credenciales ni valores de sesion. Desviacion defensiva: meta.from/to/read_total nullable (paginador vacio).",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://zonaolympus.unlimitedcalculators.com"
+    }
+  ],
+  "paths": {
+    "/api/sso/consume": {
+      "get": {
+        "operationId": "get_paginas_sso_consume",
+        "summary": "GET /api/sso/consume",
+        "tags": [
+          "paginas"
+        ],
+        "x-rae-flow": "paginas",
+        "x-rae-third-party": false,
+        "servers": [
+          {
+            "url": "https://zonaolympus.unlimitedcalculators.com"
+          }
+        ],
+        "x-rae-hosts": [
+          "https://zonaolympus.unlimitedcalculators.com"
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Valor sensible: se suministra por entorno, nunca se incrusta."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Respuesta observada",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/user": {
+      "get": {
+        "operationId": "get_user",
+        "summary": "GET /api/user",
+        "tags": [
+          "general"
+        ],
+        "x-rae-flow": "general",
+        "x-rae-third-party": false,
+        "servers": [
+          {
+            "url": "https://zonaolympus.unlimitedcalculators.com"
+          }
+        ],
+        "x-rae-hosts": [
+          "https://zonaolympus.unlimitedcalculators.com"
+        ],
+        "responses": {
+          "200": {
+            "description": "Respuesta observada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetUserResponse200"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/series/{serie}/chapters": {
+      "get": {
+        "operationId": "get_capitulos_series_chapters",
+        "summary": "GET /api/series/{serie}/chapters",
+        "tags": [
+          "capitulos"
+        ],
+        "x-rae-flow": "capitulos",
+        "x-rae-third-party": false,
+        "servers": [
+          {
+            "url": "https://zonaolympus.unlimitedcalculators.com"
+          }
+        ],
+        "x-rae-hosts": [
+          "https://zonaolympus.unlimitedcalculators.com"
+        ],
+        "parameters": [
+          {
+            "name": "serie",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Respuesta observada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCapitulosSeriesChaptersResponse200"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-rae-pagination": {
+          "style": "page",
+          "queryParameters": [
+            "page"
+          ],
+          "responseFields": [
+            "meta.current_page",
+            "meta.last_page",
+            "meta.per_page",
+            "meta.read_total",
+            "meta.total"
+          ]
+        }
+      }
+    },
+    "/api/series/{serie}/status": {
+      "get": {
+        "operationId": "get_series_status",
+        "summary": "GET /api/series/{serie}/status",
+        "tags": [
+          "general"
+        ],
+        "x-rae-flow": "general",
+        "x-rae-third-party": false,
+        "servers": [
+          {
+            "url": "https://zonaolympus.unlimitedcalculators.com"
+          }
+        ],
+        "x-rae-hosts": [
+          "https://zonaolympus.unlimitedcalculators.com"
+        ],
+        "parameters": [
+          {
+            "name": "serie",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Respuesta observada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSeriesStatusResponse200"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/views/track": {
+      "post": {
+        "operationId": "post_views_track",
+        "summary": "POST /api/views/track",
+        "tags": [
+          "general"
+        ],
+        "x-rae-flow": "general",
+        "x-rae-third-party": false,
+        "servers": [
+          {
+            "url": "https://zonaolympus.unlimitedcalculators.com"
+          }
+        ],
+        "x-rae-hosts": [
+          "https://zonaolympus.unlimitedcalculators.com"
+        ],
+        "responses": {
+          "204": {
+            "description": "Respuesta sin cuerpo"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostViewsTrackRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chapters/read": {
+      "post": {
+        "operationId": "post_capitulos_chapters_read",
+        "summary": "POST /api/chapters/read",
+        "tags": [
+          "capitulos"
+        ],
+        "x-rae-flow": "capitulos",
+        "x-rae-third-party": false,
+        "servers": [
+          {
+            "url": "https://zonaolympus.unlimitedcalculators.com"
+          }
+        ],
+        "x-rae-hosts": [
+          "https://zonaolympus.unlimitedcalculators.com"
+        ],
+        "responses": {
+          "200": {
+            "description": "Respuesta observada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostCapitulosChaptersReadResponse200"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostCapitulosChaptersReadRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sso/code": {
+      "post": {
+        "operationId": "post_sso_code",
+        "summary": "POST /api/sso/code",
+        "tags": [
+          "general"
+        ],
+        "x-rae-flow": "general",
+        "x-rae-third-party": false,
+        "servers": [
+          {
+            "url": "https://zonaolympus.unlimitedcalculators.com"
+          }
+        ],
+        "x-rae-hosts": [
+          "https://zonaolympus.unlimitedcalculators.com"
+        ],
+        "responses": {
+          "200": {
+            "description": "Respuesta observada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/user/{user}": {
+      "get": {
+        "operationId": "get_capitulos_user",
+        "summary": "GET /api/user/{user}",
+        "tags": [
+          "capitulos"
+        ],
+        "x-rae-flow": "capitulos",
+        "x-rae-third-party": false,
+        "servers": [
+          {
+            "url": "https://zonaolympus.unlimitedcalculators.com"
+          }
+        ],
+        "x-rae-hosts": [
+          "https://zonaolympus.unlimitedcalculators.com"
+        ],
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Respuesta observada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/last-chapters": {
+      "get": {
+        "operationId": "get_recientes_last_chapters",
+        "summary": "GET /api/last-chapters",
+        "tags": [
+          "recientes"
+        ],
+        "x-rae-flow": "recientes",
+        "x-rae-third-party": false,
+        "servers": [
+          {
+            "url": "https://zonaolympus.unlimitedcalculators.com"
+          }
+        ],
+        "x-rae-hosts": [
+          "https://zonaolympus.unlimitedcalculators.com"
+        ],
+        "responses": {
+          "200": {
+            "description": "Respuesta observada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/series/list": {
+      "get": {
+        "operationId": "get_detalle_series_list",
+        "summary": "GET /api/series/list",
+        "tags": [
+          "detalle"
+        ],
+        "x-rae-flow": "detalle",
+        "x-rae-third-party": false,
+        "servers": [
+          {
+            "url": "https://zonaolympus.unlimitedcalculators.com"
+          }
+        ],
+        "x-rae-hosts": [
+          "https://zonaolympus.unlimitedcalculators.com"
+        ],
+        "responses": {
+          "200": {
+            "description": "Respuesta observada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetDetalleSeriesListResponse200"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rankings": {
+      "get": {
+        "operationId": "get_ranking_rankings",
+        "summary": "GET /api/rankings (v1, sin cuerpo)",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Respuesta observada en HAR v1 sin cuerpo capturado: esquema pendiente de recaptura"
+          }
+        }
+      }
+    },
+    "/api/new-chapters": {
+      "get": {
+        "operationId": "get_recientes_new_chapters",
+        "summary": "GET /api/new-chapters (v1, sin cuerpo)",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Respuesta observada en HAR v1 sin cuerpo capturado: esquema pendiente de recaptura"
+          }
+        }
+      }
+    },
+    "/api/series": {
+      "get": {
+        "operationId": "get_series",
+        "summary": "GET /api/series catalogo (v1, sin cuerpo)",
+        "parameters": [
+          {
+            "name": "direction",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "genres",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Respuesta observada en HAR v1 sin cuerpo capturado: esquema pendiente de recaptura"
+          }
+        }
+      }
+    },
+    "/api/genres-statuses": {
+      "get": {
+        "operationId": "get_genres_statuses",
+        "summary": "GET /api/genres-statuses (v1, sin cuerpo)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Respuesta observada en HAR v1 sin cuerpo capturado: esquema pendiente de recaptura"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      },
+      "GetUserResponse200": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "admin_access": {
+                "type": "boolean"
+              },
+              "new_notification": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true,
+            "required": [
+              "admin_access",
+              "created_at",
+              "email",
+              "name",
+              "new_notification"
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "data"
+        ]
+      },
+      "GetCapitulosSeriesChaptersResponse200": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "integer"
+                },
+                "published_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "team": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true,
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "nullable": true
+                },
+                "read_by_auth": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": true,
+              "required": [
+                "id",
+                "name",
+                "published_at",
+                "read_by_auth",
+                "team"
+              ]
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "current_page": {
+                "type": "integer"
+              },
+              "from": {
+                "type": "integer",
+                "nullable": true
+              },
+              "last_page": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              },
+              "to": {
+                "type": "integer",
+                "nullable": true
+              },
+              "total": {
+                "type": "integer"
+              },
+              "read_total": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            "additionalProperties": true,
+            "required": [
+              "current_page",
+              "from",
+              "last_page",
+              "per_page",
+              "read_total",
+              "to",
+              "total"
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "GetSeriesStatusResponse200": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "bookmarked": {
+                "type": "boolean"
+              },
+              "liked": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": true,
+            "required": [
+              "bookmarked",
+              "id",
+              "liked"
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "data"
+        ]
+      },
+      "PostViewsTrackRequest": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "comic"
+            ]
+          },
+          "chapterId": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "chapterId",
+          "type"
+        ]
+      },
+      "PostCapitulosChaptersReadRequest": {
+        "type": "object",
+        "properties": {
+          "chapter_id": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "comic"
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "chapter_id",
+          "type"
+        ]
+      },
+      "PostCapitulosChaptersReadResponse200": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "message",
+          "success"
+        ]
+      },
+      "GetDetalleSeriesListResponse200": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "cover": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "comic",
+                    "novel"
+                  ]
+                }
+              },
+              "additionalProperties": true,
+              "required": [
+                "cover",
+                "id",
+                "name",
+                "slug",
+                "type"
+              ]
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "data"
+        ]
+      }
+    }
+  }
+}

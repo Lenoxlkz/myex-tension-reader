@@ -1,0 +1,66 @@
+{
+ "data": [
+  "ShallowReactive",
+  {
+   "/series/comic-toxicologo-del-clan-tang-de-sichuan-20261227-080437366/capitulo/1": {
+    "chapter": {
+     "id": 104411,
+     "name": "1",
+     "title": null,
+     "view_count": 0,
+     "published_at": "2024-12-15T21:24:01.000000Z",
+     "pages": [
+      "https://img.imolbl1.site/comics/1460/104411/01.webp",
+      "https://img.imolbl1.site/comics/1460/104411/02.webp"
+     ],
+     "type": "comic",
+     "team": {
+      "id": 1,
+      "name": "Olympus ",
+      "cover": "/img/240/rbfaUmAVJ0xWsm4-BvZmWOnqsi_vI0WQ7kbsmi6Qygp_knVM1avhEP3UcgGG8NqzI_mtyAQ.webp"
+     },
+     "recommended_series": [
+      {
+       "id": 1784,
+       "name": "El Novato Asesino de Villanos",
+       "slug": "el-novato-asesino-de-villanos",
+       "status": {
+        "id": 1,
+        "name": "Activo"
+       },
+       "cover": "/img/240/IYLNAWpUaghPIOb4D6uxAziYq1rKa4M0ft9aRDD-S9twN-IgjYv6NQuMpc97KA6jWcZqgANrsYvbMjgkoyyD7cLJ_OU2FOBvjrKwDHiq1OhnNAMQGc4LQQ.webp",
+       "cover_srcset": "/img/120/IYLNAWpUaghPIOb4D6uxAziYq1rKa4M0ft9aRDD-S9twN-IgjYv6NQuMpc97KA6jWcZqgANrsYvbMjgkoyyD7cLJ_OU2FOBvjrKwDHiq1OhnNAMQGc4LQQ.webp 120w, /img/240/IYLNAWpUaghPIOb4D6uxAziYq1rKa4M0ft9aRDD-S9twN-IgjYv6NQuMpc97KA6jWcZqgANrsYvbMjgkoyyD7cLJ_OU2FOBvjrKwDHiq1OhnNAMQGc4LQQ.webp 240w, /img/360/IYLNAWpUaghPI…[truncado]",
+       "type": "comic"
+      },
+      {
+       "id": 1786,
+       "name": "El caballero prodigio de una raza caída",
+       "slug": "el-caballero-prodigio-de-una-raza-caida",
+       "status": {
+        "id": 1,
+        "name": "Activo"
+       },
+       "cover": "/img/240/xkkbvkkfI-NuNfc4fSFaoicpfxPgAaVNN7sI5EuGHlxz-hIE80Qf93WcskH_lmG9DxsltubPIcSnFP8spxR1HMhdNYaHOKogwUIXboRlf4d6_9xMEatCAg.webp",
+       "cover_srcset": "/img/120/xkkbvkkfI-NuNfc4fSFaoicpfxPgAaVNN7sI5EuGHlxz-hIE80Qf93WcskH_lmG9DxsltubPIcSnFP8spxR1HMhdNYaHOKogwUIXboRlf4d6_9xMEatCAg.webp 120w, /img/240/xkkbvkkfI-NuNfc4fSFaoicpfxPgAaVNN7sI5EuGHlxz-hIE80Qf93WcskH_lmG9DxsltubPIcSnFP8spxR1HMhdNYaHOKogwUIXboRlf4d6_9xMEatCAg.webp 240w, /img/360/xkkbvkkfI-NuN…[truncado]",
+       "type": "comic"
+      }
+     ]
+    },
+    "prev_chapter": null,
+    "next_chapter": {
+     "id": 104412,
+     "name": "2"
+    },
+    "series_id": 1460,
+    "comic": {
+     "id": 1460,
+     "name": "toxicólogo del clan tang de sichuan",
+     "slug": "toxicologo-del-clan-tang-de-sichuan-20261227-080437366",
+     "disqus_key": null,
+     "disqus_page_url": null,
+     "is_mature": false
+    }
+   }
+  }
+ ]
+}

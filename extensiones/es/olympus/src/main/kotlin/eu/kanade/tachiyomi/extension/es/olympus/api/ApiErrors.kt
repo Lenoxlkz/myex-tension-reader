@@ -1,10 +1,22 @@
+@file:Suppress("ktlint:standard:filename")
+
 package eu.kanade.tachiyomi.extension.es.olympus.api
 
-sealed class ApiException(message: String, cause: Throwable? = null) :
-    Exception(message, cause) {
-    class Network(cause: Throwable) : ApiException("Error de red", cause)
-    class Http(val code: Int) : ApiException("HTTP $code")
-    class Parse(cause: Throwable) : ApiException("Respuesta no reconocida", cause)
+sealed class ApiException(
+    message: String,
+    cause: Throwable? = null,
+) : Exception(message, cause) {
+    class Network(
+        cause: Throwable,
+    ) : ApiException("Error de red", cause)
+
+    class Http(
+        val code: Int,
+    ) : ApiException("HTTP $code")
+
+    class Parse(
+        cause: Throwable,
+    ) : ApiException("Respuesta no reconocida", cause)
 
     /** La sesión expiró o hace falta cuenta: no reintentar en bucle. */
     class SessionRequired : ApiException("Se requiere sesión")
@@ -13,10 +25,11 @@ sealed class ApiException(message: String, cause: Throwable? = null) :
     class Challenge : ApiException("Desafío de verificación")
 
     /**
-     * Flujo no capturado en el HAR / sin endpoint en el OpenAPI saneado
-     * (búsqueda, predictiva, detalle, páginas, tendencia): falla en voz
-     * alta en vez de inventar un endpoint. Desaparece al recapturar.
+     * Flujo no disponible: o no existe en el sitio (predictiva,
+     * tendencia) o aún no tiene evidencia capturada. Falla en voz
+     * alta en vez de inventar un endpoint.
      */
-    class NotWired(val flow: String) :
-        ApiException("Olympus: flujo no capturado en el HAR, sin endpoint conocido ($flow)")
+    class NotWired(
+        val flow: String,
+    ) : ApiException("Olympus: flujo no disponible ($flow)")
 }

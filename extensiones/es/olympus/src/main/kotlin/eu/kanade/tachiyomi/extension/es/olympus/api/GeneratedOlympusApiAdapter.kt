@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.extension.es.olympus.dto.RankingDto
 import eu.kanade.tachiyomi.extension.es.olympus.dto.SearchDto
 import eu.kanade.tachiyomi.extension.es.olympus.dto.TrendingDto
 import eu.kanade.tachiyomi.extension.es.olympus.generated.GeneratedApi
+import eu.kanade.tachiyomi.extension.es.olympus.mapper.filtrarLocal
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -22,79 +23,75 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
+import okhttp3.OkHttpClient
+import okhttp3.Request
 
 /**
- * Adaptador del cliente generado desde el OpenAPI saneado de Olympus
- * (rae-web, HAR real saneado: 13 paths, hosts espejo
- * zonaolympus.unlimitedcalculators.com y olympusxyz.com; baseUrl = host
- * dominante, zonaolympus). Sin credenciales en código: la sesión, si
- * hace falta, la aporta la app anfitriona vía SessionProvider; las
- * cookies del HAR se ignoraron, no se usaron y se limpiaron.
+ * Adaptador de Olympus sobre el cliente generado (`generated/`, desde
+ * `openapi.json` saneado: HAR v2 con cuerpos + paths v1 sin cuerpos)
+ * y el payload SSR Nuxt. Sin credenciales en código: las cookies de
+ * los HAR se ignoraron, no se usaron y se limpiaron.
  *
- * Cableado SOLO con lo que el HAR capturó de verdad:
- * - populares  -> GET /api/rankings?period=total_ranking
- * - ranking    -> GET /api/rankings?period=total_ranking|monthly_ranking
- *                 (únicos periodos observados; otro periodo falla en
- *                 voz alta, no se inventa)
- * - recientes  -> GET /api/new-chapters?page (también existe
- *                 /api/last-chapters sin paginar, no usado aquí)
- * - catálogo   -> GET /api/series?direction=asc&type=comic&page
- *                 (+ genres/status opcionales por id) vía [catalog];
- *                 la búsqueda sin texto cae en populares y con texto
- *                 solo filtra localmente (ver Searcher)
- * - capítulos  -> GET /api/series/{slug}/chapters?direction=desc&type&page
- *                 (type=comic por defecto; las novelas usan type=novel,
- *                 aún sin forma de saberlo sin detalle de serie)
+ * Cableado con evidencia (HAR v1 peticiones + v2 cuerpos):
+ * - populares = ranking: `GET /api/rankings?period=total_ranking`
+ *   (Abraham: ranking y populares son la misma página/endpoint;
+ *   `monthly_ranking` es el otro periodo capturado). Sin cuerpo v2:
+ *   parser puente genérico hasta recapturar home/catálogo.
+ * - recientes: `GET /api/new-chapters?page` (sin cuerpo v2, puente).
+ * - catálogo: `GET /api/series?...` vía [catalog] (sin cuerpo v2).
+ * - capítulos: `GET /api/series/{slug}/chapters` con DTO real
+ *   `data[]/meta{current_page,last_page,...}`; pagina por meta.
+ * - detalle: SSR `GET /series/{type}-{slug}`, payload devalue
+ *   `__NUXT_DATA__` (no existe API de detalle).
+ * - páginas: SSR `GET /series/{type}-{slug}/capitulo/{name}`,
+ *   `chapter.pages` URLs absolutas tal cual.
+ * - búsqueda: el sitio NO tiene buscador ni predictiva (confirmado
+ *   por Abraham). Diseño: `GET /api/series/list` (catálogo completo,
+ *   DTO real) + filtro local por texto, cacheado en memoria.
  *
- * NO cableado porque el HAR no lo capturó (falla en voz alta con
- * [ApiException.NotWired], sin endpoints inventados): búsqueda,
- * predictiva, detalle de serie, páginas del lector, tendencia (sin
- * endpoint propio; el ranking mensual es lo más cercano) y login.
- *
- * LIMITACIÓN MAYOR: el HAR traía 0/193 cuerpos de respuesta, así que el
- * OpenAPI no declara esquemas de respuesta y el cliente generado
- * devuelve el cuerpo crudo como String. [OlympusResponseParser] parsea
- * de forma genérica y tolerante (array directo o envoltorios
- * data/results/items, campos slug/title/cover habituales) y falla en
- * voz alta si no reconoce la forma. Al recapturar con cuerpos, este
- * parser se sustituye por DTOs reales generados.
+ * No existe en el sitio (no es falta de captura): búsqueda API,
+ * predictiva, búsqueda HTML y tendencia como lista propia.
  */
 class GeneratedOlympusApiAdapter(
     private val generated: GeneratedApi,
+    private val baseUrl: String,
+    private val http: OkHttpClient = OkHttpClient(),
     @Suppress("unused") private val session: SessionProvider = NoSession,
     private val chapterType: String = "comic",
 ) : OlympusApi {
+    @Volatile
+    private var seriesListCache: List<MangaSummaryDto>? = null
 
-    override suspend fun popular(page: Int): PopularDto =
-        OlympusResponseParser.pagedSummaries(
-            generated.getRankingRankings(page, PERIOD_TOTAL), page,
-        )
+    override suspend fun popular(page: Int): PopularDto = ranking(page, PERIOD_TOTAL)
 
     override suspend fun latest(page: Int): LatestDto =
-        OlympusResponseParser.pagedSummaries(generated.getRecientesNewChapters(page), page)
+        absolve(OlympusResponseParser.pagedSummaries(generated.getRecientesNewChapters(page), page))
 
-    override suspend fun ranking(page: Int, period: String): RankingDto {
-        val periodApi = when (period.lowercase()) {
-            "total", PERIOD_TOTAL -> PERIOD_TOTAL
-            "monthly", "month", PERIOD_MONTHLY -> PERIOD_MONTHLY
-            else -> throw ApiException.NotWired(
-                "ranking period=$period (solo capturados: $PERIOD_TOTAL, $PERIOD_MONTHLY)",
-            )
-        }
-        return OlympusResponseParser.pagedSummaries(
-            generated.getRankingRankings(page, periodApi), page,
+    override suspend fun ranking(
+        page: Int,
+        period: String,
+    ): RankingDto {
+        val periodApi =
+            when (period.lowercase()) {
+                "total", PERIOD_TOTAL -> PERIOD_TOTAL
+                "monthly", "month", PERIOD_MONTHLY -> PERIOD_MONTHLY
+                else -> throw ApiException.NotWired(
+                    "ranking period=$period (solo capturados: $PERIOD_TOTAL, $PERIOD_MONTHLY)",
+                )
+            }
+        return absolve(
+            OlympusResponseParser.pagedSummaries(generated.getRankingRankings(page, periodApi), page),
         )
     }
 
-    /** Sin endpoint propio en el HAR: no se disfraza el ranking mensual. */
+    /** Sin lista propia en el sitio: no se disfraza el ranking mensual. */
     override suspend fun trending(page: Int): TrendingDto =
-        throw ApiException.NotWired("tendencia (sin endpoint propio capturado)")
+        throw ApiException.NotWired("tendencia (no existe como lista propia en Olympus)")
 
     /**
-     * Catálogo real capturado: GET /api/series con filtros por id.
-     * genres/status son ids numéricos cuyos valores viven en
-     * GET /api/genres-statuses (sin cuerpo capturado: aún no se pueden
-     * ofrecer como filtros con nombre).
+     * Catálogo capturado en v1: `GET /api/series` con filtros por id.
+     * genres/status son ids de `GET /api/genres-statuses` (sin cuerpo
+     * capturado: aún no se ofrecen como filtros con nombre).
      */
     suspend fun catalog(
         page: Int,
@@ -102,77 +99,183 @@ class GeneratedOlympusApiAdapter(
         type: String = "comic",
         genres: Int? = null,
         status: Int? = null,
-    ): PagedDto<MangaSummaryDto> = OlympusResponseParser.pagedSummaries(
-        generated.getSeries(direction, page, type, genres, status), page,
+    ): PagedDto<MangaSummaryDto> = absolve(
+        OlympusResponseParser.pagedSummaries(
+            generated.getSeries(direction, page, type, genres, status),
+            page,
+        ),
     )
 
+    /**
+     * Búsqueda = catálogo completo + filtro local. Sin paginación del
+     * sitio: se devuelve todo lo que coincide en la primera página.
+     * Solo cómics (el lector de novelas no está capturado).
+     */
     override suspend fun search(
         page: Int,
         query: String,
         filters: Map<String, String>,
-    ): SearchDto = throw ApiException.NotWired(
-        "búsqueda (ningún parámetro de búsqueda en el HAR; solo filtro local)",
-    )
-
-    override suspend fun predictiveSearch(query: String): PredictiveSearchDto =
-        throw ApiException.NotWired("predictiva (sin endpoint capturado)")
-
-    override suspend fun searchHtml(query: String): String =
-        throw ApiException.NotWired("búsqueda HTML (selectores reales no capturados)")
-
-    override suspend fun detail(id: String): MangaDetailDto =
-        throw ApiException.NotWired(
-            "detalle de serie (sin GET /api/series/{slug} en el HAR; ¿SSR?)",
-        )
-
-    /**
-     * Capítulos por slug, paginando hasta página vacía o repetida
-     * (el fin de paginación real se desconoce sin cuerpos: tope de
-     * seguridad y deduplicado por id).
-     */
-    override suspend fun chapters(id: String): List<ChapterDto> {
-        val all = mutableListOf<ChapterDto>()
-        var previousIds: Set<String> = emptySet()
-        for (page in 1..MAX_CHAPTER_PAGES) {
-            val items = OlympusResponseParser.chapters(
-                generated.getCapitulosSeriesChapters(id, "desc", page, chapterType),
-            )
-            if (items.isEmpty()) break
-            val ids = items.map { it.id }.toSet()
-            if (ids == previousIds) break
-            previousIds = ids
-            all += items.filter { chapter -> all.none { it.id == chapter.id } }
-        }
-        return all
+    ): SearchDto {
+        if (page > 1) return SearchDto(items = emptyList(), page = page, hasNext = false)
+        val pool =
+            seriesListCache ?: generated
+                .getDetalleSeriesList()
+                .data
+                .filter { it.type == "comic" }
+                .map { item ->
+                    MangaSummaryDto(
+                        id = item.id.toString(),
+                        slug = item.slug,
+                        title = item.name,
+                        coverUrl = absolute(item.cover),
+                        type = item.type,
+                    )
+                }.also { seriesListCache = it }
+        return SearchDto(items = filtrarLocal(pool, query), page = 1, hasNext = false)
     }
 
-    override suspend fun pages(chapterId: String): List<PageDto> =
-        throw ApiException.NotWired("páginas del lector (sin endpoint capturado)")
+    override suspend fun predictiveSearch(query: String): PredictiveSearchDto =
+        throw ApiException.NotWired("predictiva (no existe en Olympus: sin buscador)")
+
+    override suspend fun searchHtml(query: String): String =
+        throw ApiException.NotWired("búsqueda HTML (no existe en Olympus: sin buscador)")
+
+    /**
+     * Detalle SSR. [id] es el slug; el tipo se asume el de capítulos
+     * (`comic`) porque la ruta real es `/series/{type}-{slug}` y las
+     * listas sin tipo capturado son de cómics. Si el payload trae otro
+     * tipo, manda el payload.
+     */
+    override suspend fun detail(id: String): MangaDetailDto {
+        val payload = NuxtPayload.seriesDetail(fetchHtml("/series/$chapterType-$id"))
+        return MangaDetailDto(
+            id = payload.id.toString(),
+            slug = payload.slug,
+            title = payload.name,
+            coverUrl = absolute(payload.cover),
+            // team = scanlation, no autor/artista: no se mapea a crédito.
+            description = payload.summary?.trim()?.ifBlank { null },
+            status = payload.status?.name,
+            genres = payload.genres.map { it.name.trim() }.filter { it.isNotEmpty() },
+            type = payload.type,
+        )
+    }
+
+    /** Capítulos con DTO real, paginando por `meta.last_page`. */
+    override suspend fun chapters(id: String): List<ChapterDto> {
+        val all = mutableListOf<ChapterDto>()
+        var page = 1
+        while (page <= MAX_CHAPTER_PAGES) {
+            val response = generated.getCapitulosSeriesChapters(id, "desc", page, chapterType)
+            all +=
+                response.data.map { item ->
+                    ChapterDto(
+                        id = item.id.toString(),
+                        number = item.name.toDoubleOrNull(),
+                        publishedAt = parseIsoMillis(item.publishedAt),
+                        name = item.name,
+                        seriesSlug = id,
+                        seriesType = chapterType,
+                    )
+                }
+            if (response.meta.currentPage >= response.meta.lastPage) break
+            page = response.meta.currentPage + 1
+        }
+        return all.distinctBy { it.id }
+    }
+
+    /** Páginas desde el payload SSR del lector; [chapterUrl] es la ruta real. */
+    override suspend fun pages(chapterUrl: String): List<PageDto> {
+        val path = chapterUrl.substringBefore('?').substringBefore('#')
+        val reader = NuxtPayload.reader(fetchHtml(path))
+        if (reader.chapter.pages.isEmpty()) {
+            throw ApiException.Parse(IllegalStateException("lector sin páginas en $path"))
+        }
+        return reader.chapter.pages.mapIndexed { index, url -> PageDto(index, url) }
+    }
+
+    private fun fetchHtml(path: String): String {
+        val url = baseUrl.trimEnd('/') + "/" + path.trimStart('/')
+        val request =
+            Request
+                .Builder()
+                .url(url)
+                .header("Accept", "text/html")
+                .build()
+        return http.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw ApiException.Http(response.code)
+            response.body?.string().orEmpty()
+        }
+    }
+
+    /** Portadas del sitio vienen relativas (`/img/120/...webp`). */
+    private fun absolute(url: String?): String? = when {
+        url.isNullOrBlank() -> null
+        url.startsWith("http://") || url.startsWith("https://") -> url
+        else -> baseUrl.trimEnd('/') + "/" + url.trimStart('/')
+    }
+
+    private fun absolve(page: PagedDto<MangaSummaryDto>): PagedDto<MangaSummaryDto> =
+        page.copy(items = page.items.map { it.copy(coverUrl = absolute(it.coverUrl)) })
 
     companion object {
         const val PERIOD_TOTAL = "total_ranking"
         const val PERIOD_MONTHLY = "monthly_ranking"
         private const val MAX_CHAPTER_PAGES = 100
+
+        /**
+         * ISO-8601 con microsegundos y Z (`2023-04-27T14:25:13.000000Z`).
+         * SimpleDateFormat en vez de java.time: sin depender de API 26+.
+         */
+        fun parseIsoMillis(value: String?): Long? {
+            if (value.isNullOrBlank()) return null
+            val patterns =
+                listOf(
+                    "yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'",
+                    "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                    "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                    "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+                    "yyyy-MM-dd'T'HH:mm:ssXXX",
+                )
+            for (pattern in patterns) {
+                try {
+                    val format = java.text.SimpleDateFormat(pattern, java.util.Locale.US)
+                    format.timeZone = java.util.TimeZone.getTimeZone("UTC")
+                    format.isLenient = false
+                    return format.parse(value)?.time
+                } catch (e: Exception) {
+                    // probar el siguiente patrón
+                }
+            }
+            return null
+        }
     }
 }
 
 /**
- * Parser genérico de respuestas mientras no haya cuerpos capturados.
- * Reconoce: array raíz, o objeto con array en data/results/items/
- * series/chapters (incluido data.data de paginadores tipo Laravel) y
- * paginación por next_page_url / has_next / current_page<last_page.
- * Sin señal de paginación, hasNext = hay items (Mihon pedirá la
- * siguiente y la vacía corta). Si no reconoce la forma, [ApiException.Parse]
- * en vez de devolver vacío silencioso.
+ * Parser puente SOLO para respuestas sin cuerpo capturado en v2
+ * (rankings/populares, new-chapters, catálogo /api/series): reconoce
+ * array raíz o envoltorios data/results/items y paginación habitual,
+ * y falla en voz alta si no reconoce la forma. Capítulos, lista,
+ * detalle y lector ya usan DTOs reales y no pasan por aquí. Al
+ * recapturar esos cuerpos, este puente se sustituye por DTOs.
  */
 object OlympusResponseParser {
-    private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+    private val json =
+        Json {
+            ignoreUnknownKeys = true
+            coerceInputValues = true
+        }
     private val arrayKeys = listOf("data", "results", "items", "series", "chapters", "rankings")
 
-    fun pagedSummaries(body: String, page: Int): PagedDto<MangaSummaryDto> {
+    fun pagedSummaries(
+        body: String,
+        page: Int,
+    ): PagedDto<MangaSummaryDto> {
         val root = parse(body)
-        val array = findArray(root)
-            ?: throw ApiException.Parse(IllegalStateException("sin lista reconocible"))
+        val array =
+            findArray(root)
+                ?: throw ApiException.Parse(IllegalStateException("sin lista reconocible"))
         val items = array.mapNotNull { summaryOrNull(it) }
         if (array.isNotEmpty() && items.isEmpty()) {
             throw ApiException.Parse(IllegalStateException("items sin slug/título reconocibles"))
@@ -182,8 +285,9 @@ object OlympusResponseParser {
 
     fun chapters(body: String): List<ChapterDto> {
         val root = parse(body)
-        val array = findArray(root)
-            ?: throw ApiException.Parse(IllegalStateException("sin lista de capítulos reconocible"))
+        val array =
+            findArray(root)
+                ?: throw ApiException.Parse(IllegalStateException("sin lista de capítulos reconocible"))
         val items = array.mapNotNull { chapterOrNull(it) }
         if (array.isNotEmpty() && items.isEmpty()) {
             throw ApiException.Parse(IllegalStateException("capítulos sin id reconocible"))
@@ -198,18 +302,27 @@ object OlympusResponseParser {
     }
 
     private fun findArray(element: JsonElement): JsonArray? = when (element) {
-        is JsonArray -> element
-        is JsonObject -> arrayKeys.firstNotNullOfOrNull { key ->
-            when (val value = element[key]) {
-                is JsonArray -> value
-                is JsonObject -> findArray(value)
-                else -> null
+        is JsonArray -> {
+            element
+        }
+        is JsonObject -> {
+            arrayKeys.firstNotNullOfOrNull { key ->
+                when (val value = element[key]) {
+                    is JsonArray -> value
+                    is JsonObject -> findArray(value)
+                    else -> null
+                }
             }
         }
-        else -> null
+        else -> {
+            null
+        }
     }
 
-    private fun hasNext(root: JsonElement, hasItems: Boolean): Boolean {
+    private fun hasNext(
+        root: JsonElement,
+        hasItems: Boolean,
+    ): Boolean {
         val obj = root as? JsonObject ?: return hasItems
         val meta = (obj["meta"] as? JsonObject) ?: obj
         for (key in listOf("has_next", "hasNext", "has_more")) {
@@ -227,9 +340,9 @@ object OlympusResponseParser {
 
     private fun summaryOrNull(element: JsonElement): MangaSummaryDto? {
         val obj = element as? JsonObject ?: return null
-        // Recientes puede traer el capítulo con la serie anidada.
-        val serie = listOf("serie", "series", "manga", "comic")
-            .firstNotNullOfOrNull { obj[it] as? JsonObject } ?: obj
+        val serie =
+            listOf("serie", "series", "manga", "comic")
+                .firstNotNullOfOrNull { obj[it] as? JsonObject } ?: obj
         val slug = serie.text("slug") ?: serie.text("id") ?: obj.text("slug") ?: return null
         val title = serie.text("title") ?: serie.text("name") ?: obj.text("title") ?: return null
         return MangaSummaryDto(
@@ -238,36 +351,41 @@ object OlympusResponseParser {
             title = title,
             coverUrl = serie.text("cover", "cover_url", "coverUrl", "image", "thumbnail", "portada"),
             rating = serie.number("rating", "score"),
+            type = serie.text("type") ?: "comic",
         )
     }
 
     private fun chapterOrNull(element: JsonElement): ChapterDto? {
         val obj = element as? JsonObject ?: return null
         val id = obj.text("id") ?: obj.text("slug") ?: return null
+        val name = obj.text("name")
         return ChapterDto(
             id = id,
-            number = obj.number("number", "chapter_number", "chapter", "num"),
-            title = obj.text("title", "name"),
-            publishedAt = obj.epochMillis("published_at", "created_at", "date", "publishedAt"),
+            number =
+                obj.number("number", "chapter_number", "chapter", "num")
+                    ?: name?.toDoubleOrNull(),
+            title = obj.text("title"),
+            publishedAt =
+                obj.epochMillis("published_at", "created_at", "date", "publishedAt")
+                    ?: GeneratedOlympusApiAdapter.parseIsoMillis(
+                        obj.text("published_at", "created_at", "date", "publishedAt"),
+                    ),
             language = obj.text("language", "lang"),
+            name = name,
         )
     }
 
-    private fun JsonObject.text(vararg keys: String): String? =
-        keys.firstNotNullOfOrNull { key ->
-            (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
-        }
+    private fun JsonObject.text(vararg keys: String): String? = keys.firstNotNullOfOrNull { key ->
+        (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
+    }
 
-    private fun JsonObject.number(vararg keys: String): Double? =
-        keys.firstNotNullOfOrNull { key ->
-            (this[key] as? JsonPrimitive)?.let { it.doubleOrNull ?: it.contentOrNull?.toDoubleOrNull() }
-        }
+    private fun JsonObject.number(vararg keys: String): Double? = keys.firstNotNullOfOrNull { key ->
+        (this[key] as? JsonPrimitive)?.let { it.doubleOrNull ?: it.contentOrNull?.toDoubleOrNull() }
+    }
 
-    /** Solo epoch numérico (s o ms); fechas ISO quedan null hasta ver cuerpos reales. */
-    private fun JsonObject.epochMillis(vararg keys: String): Long? =
-        keys.firstNotNullOfOrNull { key ->
-            (this[key] as? JsonPrimitive)?.longOrNull?.let { value ->
-                if (value < 10_000_000_000L) value * 1000 else value
-            }
+    private fun JsonObject.epochMillis(vararg keys: String): Long? = keys.firstNotNullOfOrNull { key ->
+        (this[key] as? JsonPrimitive)?.longOrNull?.let { value ->
+            if (value < 10_000_000_000L) value * 1000 else value
         }
+    }
 }

@@ -105,6 +105,66 @@ class PipelineTest(unittest.TestCase):
         self.assertIn("suspend fun getChapters(slug: String): List<Chapter>", api)
         self.assertNotIn("Authorization", api)
 
+    def test_openapi_post_con_cuerpo_y_respuestas(self):
+        spec = {
+            "openapi": "3.0.3",
+            "info": {"title": "Ficticio", "version": "1"},
+            "paths": {
+                "/api/read": {"post": {
+                    "operationId": "postRead",
+                    "requestBody": {"content": {"application/json": {
+                        "schema": {"$ref": "#/components/schemas/ReadRequest"}}}},
+                    "responses": {"200": {"content": {"application/json": {
+                        "schema": {"$ref": "#/components/schemas/ReadResponse"}}}}},
+                }},
+                "/api/track": {"post": {
+                    "operationId": "postTrack",
+                    "requestBody": {"content": {"application/json": {
+                        "schema": {"$ref": "#/components/schemas/ReadRequest"}}}},
+                    "responses": {"204": {}},
+                }},
+                "/api/sin-esquema": {"get": {
+                    "operationId": "getSinEsquema",
+                    "responses": {"200": {}},
+                }},
+            },
+            "components": {"schemas": {
+                "ReadRequest": {"type": "object", "required": ["chapter_id"],
+                                "properties": {"chapter_id": {"type": "integer"}}},
+                "ReadResponse": {"type": "object", "required": ["data", "meta"],
+                                 "properties": {
+                                     "data": {"type": "array", "items": {
+                                         "type": "object", "required": ["id", "team"],
+                                         "properties": {
+                                             "id": {"type": "integer"},
+                                             "team": {"type": "object", "nullable": True,
+                                                      "required": ["name"],
+                                                      "properties": {
+                                                          "name": {"type": "string"}}}}}},
+                                     "meta": {"type": "object", "required": ["last_page"],
+                                              "properties": {
+                                                  "last_page": {"type": "integer"}}}}},
+            }},
+        }
+        api = openapi.render_api("eu.kanade.tachiyomi.extension.es.demo", spec)
+        # POST lleva cuerpo serializado, no se genera como GET.
+        self.assertIn("suspend fun postRead(body: ReadRequest): ReadResponse", api)
+        self.assertIn(".post(json.encodeToString(body).toRequestBody(JSON_MEDIA_TYPE))", api)
+        self.assertIn("suspend fun postTrack(body: ReadRequest) {", api)
+        # Sin esquema: cuerpo crudo String, sin decodeFromString<String>.
+        self.assertIn("suspend fun getSinEsquema(): String", api)
+        self.assertIn("return responseBody", api)
+        dtos = openapi.render_dtos("eu.kanade.tachiyomi.extension.es.demo",
+                                   spec["components"]["schemas"])
+        # Objetos anidados -> DTO propio; nullable respetado.
+        self.assertIn("data class ReadResponseDataItem(", dtos)
+        self.assertIn("val team: ReadResponseDataItemTeam? = null,", dtos)
+        self.assertIn("data class ReadResponseMeta(", dtos)
+        for text in (api, dtos):
+            self.assertTrue(all(len(line) <= 140 for line in text.splitlines()))
+            self.assertNotIn("\t", text)
+            self.assertTrue(text.endswith("\n") and not text.endswith("\n\n"))
+
     def test_openapi_rechaza_secreto(self):
         bad = {"openapi": "3.1.0", "paths": {}, "components": {"securitySchemes": {
             "bearer": {"type": "http", "scheme": "bearer", "authorization": "Bearer abc123"}}}}

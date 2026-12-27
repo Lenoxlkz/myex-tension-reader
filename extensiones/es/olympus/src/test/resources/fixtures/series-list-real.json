@@ -1,0 +1,18 @@
+{
+ "data": [
+  {
+   "id": 4,
+   "name": "BJ Archimago",
+   "slug": "bj-arc10-05-2025himago5324",
+   "cover": "/img/120/N5HtYklBO8B9W0zksVZrDssiun1WKWgliiMTnZtu-YlnrZb0yCcMuav7kC-0BfWDMK6OAFRF59FQm95fRw.webp",
+   "type": "comic"
+  },
+  {
+   "id": 5,
+   "name": "Crónicas del Demonio Celestial",
+   "slug": "cronicas-de20-225-celestial13424",
+   "cover": "/img/120/v_k2s6w-OBVDK7TxCq7piojF1YW7ciJt_7Hz_sO8MbZpTb9oAHAcmCnDkyAOOl9qFO3bxw_n_cil.webp",
+   "type": "comic"
+  }
+ ]
+}

@@ -6,21 +6,24 @@ import eu.kanade.tachiyomi.source.model.FilterList
 /**
  * Filtros de búsqueda; cada uno sabe traducirse a parámetros de la API.
  *
- * ENCHUFADO: los nombres de parámetro (`sort`, `status`) y sus valores son
- * placeholders. Ajústalos a los que declare el OpenAPI saneado de Olympus
- * y borra los filtros que el sitio no soporte.
+ * OJO: la búsqueda local sobre /api/series/list aún no aplica estos
+ * filtros (la lista no trae estado/géneros; los ids viven en
+ * /api/genres-statuses, sin cuerpo capturado). Quedan declarados
+ * pero sin efecto hasta recapturar ese endpoint.
  */
-class SortFilter : Filter.Select<String>(
-    "Orden",
-    arrayOf("Relevancia", "Populares", "Recientes", "Ranking", "Tendencia"),
-) {
+class SortFilter :
+    Filter.Select<String>(
+        "Orden",
+        arrayOf("Relevancia", "Populares", "Recientes", "Ranking", "Tendencia"),
+    ) {
     fun toParam(): String = arrayOf("relevance", "popular", "latest", "ranking", "trending")[state]
 }
 
-class StatusFilter : Filter.Select<String>(
-    "Estado",
-    arrayOf("Todos", "En curso", "Completado", "Pausado"),
-) {
+class StatusFilter :
+    Filter.Select<String>(
+        "Estado",
+        arrayOf("Todos", "En curso", "Completado", "Pausado"),
+    ) {
     fun toParam(): String? = arrayOf(null, "ongoing", "completed", "hiatus")[state]
 }
 

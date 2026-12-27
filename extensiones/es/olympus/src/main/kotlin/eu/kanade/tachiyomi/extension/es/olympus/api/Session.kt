@@ -16,8 +16,10 @@ interface SessionProvider {
     fun sessionHeaders(): Map<String, String> = emptyMap()
 
     /** true si la respuesta parece un desafío anti-bot/Cloudflare. */
-    fun isChallenge(httpCode: Int, bodySnippet: String): Boolean =
-        httpCode == 403 && ("cloudflare" in bodySnippet.lowercase() || "challenge" in bodySnippet.lowercase())
+    fun isChallenge(
+        httpCode: Int,
+        bodySnippet: String,
+    ): Boolean = httpCode == 403 && ("cloudflare" in bodySnippet.lowercase() || "challenge" in bodySnippet.lowercase())
 }
 
 object NoSession : SessionProvider

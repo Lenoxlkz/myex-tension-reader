@@ -22,15 +22,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Pruebas de mapeo con fixtures sintéticos por flujo: sin red, sin
- * cookies, sin tokens y sin datos reales de Olympus. Al enchufar el
- * OpenAPI saneado, las fixtures se sustituyen por respuestas saneadas.
+ * Pruebas de mapeo con fixtures sintéticos por flujo; las formas
+ * reales saneadas del HAR v2 viven en RealPayloadTest.
  */
 class MapperTest {
-    private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+    private val json =
+        Json {
+            ignoreUnknownKeys = true
+            coerceInputValues = true
+        }
 
-    private fun fixture(name: String): String =
-        checkNotNull(javaClass.getResource("/fixtures/$name")).readText()
+    private fun fixture(name: String): String = checkNotNull(javaClass.getResource("/fixtures/$name")).readText()
 
     @Test
     fun `populares tolera campos nuevos y mapea`() {
@@ -38,9 +40,9 @@ class MapperTest {
         assertTrue(dto.hasNext)
         val manga = dto.items.single().toSManga()
         assertEquals("Obra ficticia", manga.title)
-        assertEquals("/manga/obra-ficticia", manga.url)
+        assertEquals("/series/comic-obra-ficticia", manga.url)
         assertEquals("https://example.com/cover.jpg", manga.thumbnailUrl)
-        assertEquals("obra-ficticia", OlympusSource.idFromUrl(manga.url))
+        assertEquals("obra-ficticia", OlympusSource.slugFromUrl(manga.url))
     }
 
     @Test
@@ -51,9 +53,21 @@ class MapperTest {
         assertEquals(9.5, ranking.items.single().rating!!, 0.0)
         assertTrue(ranking.hasNext)
         val trending = json.decodeFromString<TrendingDto>(fixture("trending.json"))
-        assertEquals("Obra tendencia", trending.items.single().toSManga().title)
+        assertEquals(
+            "Obra tendencia",
+            trending.items
+                .single()
+                .toSManga()
+                .title,
+        )
         val search = json.decodeFromString<SearchDto>(fixture("search.json"))
-        assertEquals("/manga/obra-buscada", search.items.single().toSManga().url)
+        assertEquals(
+            "/series/comic-obra-buscada",
+            search.items
+                .single()
+                .toSManga()
+                .url,
+        )
     }
 
     @Test
@@ -77,11 +91,12 @@ class MapperTest {
 
     @Test
     fun `filtro local ignora tildes y duplicados`() {
-        val pool = listOf(
-            MangaSummaryDto(id = "1", slug = "accion-total", title = "Acción total"),
-            MangaSummaryDto(id = "1", slug = "accion-total", title = "Acción total"),
-            MangaSummaryDto(id = "2", slug = "drama", title = "Drama"),
-        )
+        val pool =
+            listOf(
+                MangaSummaryDto(id = "1", slug = "accion-total", title = "Acción total"),
+                MangaSummaryDto(id = "1", slug = "accion-total", title = "Acción total"),
+                MangaSummaryDto(id = "2", slug = "drama", title = "Drama"),
+            )
         assertEquals(1, filtrarLocal(pool, "accion").size)
         assertTrue(filtrarLocal(pool, "  ").isEmpty())
     }
@@ -91,13 +106,15 @@ class MapperTest {
         val chapters = json.decodeFromString<List<ChapterDto>>(fixture("chapters.json"))
         assertEquals("Capítulo 2.0", chapters[1].toSChapter().name)
         assertEquals(1.0, chapters[0].toSChapter().number!!, 0.0)
-        assertEquals("c1", OlympusSource.idFromUrl(chapters[0].toSChapter().url))
+        assertEquals("/chapter/c1", chapters[0].toSChapter().url)
     }
 
     @Test
     fun `paginas mapean indice e imagen`() {
-        val pages = json.decodeFromString<List<PageDto>>(fixture("pages.json"))
-            .map { it.toPage() }
+        val pages =
+            json
+                .decodeFromString<List<PageDto>>(fixture("pages.json"))
+                .map { it.toPage() }
         assertEquals(listOf(0, 1), pages.map { it.index })
         assertEquals("https://example.com/p1.jpg", pages[1].imageUrl)
     }
