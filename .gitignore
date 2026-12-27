@@ -1,0 +1,9 @@
+*.har
+*.local
+local.properties
+.gradle/
+build/
+**/build/
+.idea/
+*.iml
+captures/

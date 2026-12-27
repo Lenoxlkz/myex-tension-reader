@@ -1,0 +1,14 @@
+{
+  "name": "Demo (plantilla)",
+  "lang": "es",
+  "package": "eu.kanade.tachiyomi.extension.es.demo",
+  "version": "1.0.0",
+  "baseUrl": "https://example.com",
+  "nsfw": false,
+  "searchStrategies": [
+    "API",
+    "PREDICTIVE",
+    "WEB_HTML",
+    "LOCAL_FILTER"
+  ]
+}

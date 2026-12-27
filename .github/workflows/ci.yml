@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    paths:
+      - "extensiones/**"
+      - "scripts/**"
+      - ".github/workflows/**"
+      - "gradle/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "docs/**"
+      - "README.md"
+  pull_request:
+    paths:
+      - "extensiones/**"
+      - "scripts/**"
+      - ".github/workflows/**"
+      - "gradle/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "docs/**"
+      - "README.md"
+
+jobs:
+  detectar:
+    runs-on: ubuntu-latest
+    outputs:
+      extensiones: ${{ steps.lista.outputs.extensiones }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: lista
+        run: |
+          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
+          echo "extensiones=$(python3 scripts/changed-extensions.py "$BASE" "${{ github.sha }}")" >> "$GITHUB_OUTPUT"
+
+  # Un job por extensión cambiada: cada carpeta se verifica sin pisar a
+  # las demás. La compilación Kotlin completa requiere KeiSource/core del
+  # monorepo keiyoushi; ver workflow Compilación (manual) y docs/PLANTILLA.md.
+  extension:
+    needs: detectar
+    if: needs.detectar.outputs.extensiones != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ext: ${{ fromJSON(needs.detectar.outputs.extensiones) }}
+    name: ${{ matrix.ext.lang }}/${{ matrix.ext.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Estructura y metadatos propios
+        run: |
+          test -f "${{ matrix.ext.path }}/build.gradle.kts"
+          test -f "${{ matrix.ext.path }}/extension.json"
+          python3 -c "import json,sys; m=json.load(open('${{ matrix.ext.path }}/extension.json')); assert m['lang']=='${{ matrix.ext.lang }}', m; assert m['version'], m; print(m['name'], m['version'], m.get('searchStrategies'))"
+      - name: Fixtures JSON válidos
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          for f in pathlib.Path("${{ matrix.ext.path }}").rglob("fixtures/*.json"):
+              json.loads(f.read_text(encoding="utf-8")); print("ok", f)
+          PY
+      - name: Sin HAR ni secretos en la extensión
+        run: |
+          if git ls-files "${{ matrix.ext.path }}" | grep -qiE '\.har$'; then
+            echo "HAR commiteado: se sanea y nunca se sube."; exit 1
+          fi
+          if git grep -nIE '(Cookie: [^ ]|Authorization: (Bearer|Basic) [^ ]|cf_clearance=[^ ]|sessionid=[^ ])' -- "${{ matrix.ext.path }}"; then
+            echo "Posible cookie/token: se ignora, no se usa, se limpia."; exit 1
+          fi
+          echo "Limpio."
+
+  plantilla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: El generador crea la extensión en su carpeta por idioma
+        run: |
+          python3 scripts/new-extension.py --name "Sitio Prueba" --lang es \
+            --package sitioprueba --base-url https://ejemplo.com --out /tmp/gen
+          test -f /tmp/gen/extensiones/es/sitioprueba/src/main/kotlin/eu/kanade/tachiyomi/extension/es/sitioprueba/SitiopruebaSource.kt
+          test -f /tmp/gen/extensiones/es/sitioprueba/extension.json
+          grep -q "Searcher" /tmp/gen/extensiones/es/sitioprueba/src/main/kotlin/eu/kanade/tachiyomi/extension/es/sitioprueba/SitiopruebaSource.kt
+      - name: Sin HAR ni secretos en el repo
+        run: |
+          if git ls-files | grep -qiE '\.har$'; then
+            echo "Hay un HAR commiteado."; exit 1
+          fi
+          echo "Limpio."

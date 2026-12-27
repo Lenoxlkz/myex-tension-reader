@@ -1,0 +1,37 @@
+name: Compilación (Actions, sin PC)
+
+# Compila con JDK + Android SDK del runner de GitHub, sin Java local.
+# Honestidad: KeiSource y el stub de la API viven en el monorepo
+# keiyoushi/extensions-source (core/ y stub/); hasta integrar ahí o
+# publicar esas dependencias, este workflow deja el entorno listo y
+# compila lo que las dependencias públicas permiten. Manual a propósito:
+# no bloquea el CI de cada push.
+on:
+  workflow_dispatch:
+    inputs:
+      extension:
+        description: "Ruta de la extensión, p. ej. extensiones/es/demo"
+        required: true
+        default: "extensiones/es/demo"
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Módulo Gradle de la extensión
+        id: modulo
+        run: |
+          MOD=":$(echo '${{ inputs.extension }}' | tr '/' ':')"
+          echo "modulo=$MOD" >> "$GITHUB_OUTPUT"
+          echo "Módulo: $MOD"
+      - name: Pruebas unitarias de la extensión
+        run: gradle "${{ steps.modulo.outputs.modulo }}:testDebugUnitTest" --stacktrace
