@@ -12,7 +12,7 @@ Modo tienda completa (lo que usa el workflow de release):
       --fingerprint <sha256-del-certificado-sin-dos-puntos> \
       --apk-version-code <versionCode real del APK> \
       --apk-version-name <versionName real del APK> \
-      --apk-name tachiyomi-es.olympus-v1.6.2-release.apk [--icon]
+      --apk-name tachiyomi-es.olympusscanlation-v1.6.1-release.apk [--icon]
 
 Escribe en --store-dir:
   index.json     tienda v2 de Mihon 0.20+ (NetworkExtensionStore en JSON,
@@ -26,7 +26,7 @@ Escribe en --store-dir:
 El fingerprint es el SHA-256 del certificado de firma (clave pública):
 puede vivir en el repo. La clave privada y sus contraseñas jamás.
 El id de la fuente se calcula como Mihon: primeros 8 bytes del MD5 de
-"<nombre en minúsculas>/<lang>/1", con el bit de signo a 0.
+"<nombre en minúsculas>/<lang>/<versionId>", con el bit de signo a 0.
 Ver docs/PUBLICACION.md.
 """
 import argparse
@@ -73,7 +73,7 @@ def index_entry(meta: dict, overrides: dict | None = None) -> dict:
             {
                 "name": meta["name"],
                 "lang": meta["lang"],
-                "id": str(source_id(meta["name"], meta["lang"])),
+                "id": str(source_id(meta["name"], meta["lang"], int(meta.get("versionId", 1)))),
                 "baseUrl": str(meta["baseUrl"]).rstrip("/"),
             }
         ],
@@ -97,7 +97,7 @@ def store_entry(meta: dict, base_url: str, overrides: dict | None = None,
         "contentWarning": str(meta.get("contentWarning", "SAFE")).upper(),
         "sources": [
             {
-                "id": source_id(meta["name"], meta["lang"]),
+                "id": source_id(meta["name"], meta["lang"], int(meta.get("versionId", 1))),
                 "name": meta["name"],
                 "language": meta["lang"],
                 "homeUrl": str(meta["baseUrl"]).rstrip("/"),

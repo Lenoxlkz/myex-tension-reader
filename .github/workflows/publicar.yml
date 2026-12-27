@@ -55,9 +55,7 @@ jobs:
           PKG=$(echo "$BADGING" | sed -n "s/.*package: name='\([^']*\)'.*/\1/p")
           CODE=$(echo "$BADGING" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
           VNAME=$(echo "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
-          NAME=$(basename "${{ inputs.extension }}")
-          LANG=$(echo '${{ inputs.extension }}' | cut -d/ -f2)
-          APK_NAME="tachiyomi-$LANG.$NAME-v$VNAME-release.apk"
+          APK_NAME="tachiyomi-${PKG#eu.kanade.tachiyomi.extension.}-v$VNAME-release.apk"
           FINGERPRINT=$("$BT/apksigner" verify --print-certs "$APK" \
             | grep -i "SHA-256 digest" | head -1 | awk '{print $NF}' \
             | tr -d ':' | tr '[:upper:]' '[:lower:]')

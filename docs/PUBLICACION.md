@@ -24,11 +24,22 @@ Abraham las crea directo en GitHub Secrets desde el teléfono.
   firmado real con `aapt`, no se adivinan: el código que ve Mihon es el
   del APK. `signingKeyFingerprint`/`signingKey` es el SHA-256 del
   certificado público: puede vivir en el repo. La clave privada, no.
-- **Versión**: Olympus `versionCode` 2 en `extension.json` →
-  `versionName` 1.6.2 (lib 1.6 + código, esquema keiyoushi) y APK
-  `tachiyomi-es.olympus-v1.6.2-release.apk`. Cada cambio que llegue a
-  usuarios sube `versionCode` en `extension.json` y se re-corre el
-  workflow de release.
+- **Versión**: versionado propio desde la primera: `versionCode` 1 en
+  `extension.json` → `versionName` 1.6.1 y APK
+  `tachiyomi-es.olympusscanlation-v1.6.1-release.apk`. El prefijo 1.6
+  es la versión de la librería de extensiones que Mihon lee del
+  `versionName`; un 0.0.1 se leería como librería 0.0 y Mihon
+  rechazaría la extensión. Cada cambio que llegue a usuarios sube
+  `versionCode` en `extension.json` y se re-corre el workflow.
+- **Compatibilidad con Keiyoushi**: nombre "Olympus Scanlation",
+  lang `es`, `versionId` 3 y paquete
+  `eu.kanade.tachiyomi.extension.es.olympusscanlation`, iguales a la
+  extensión de keiyoushi, así el source ID coincide
+  (1596411039134168890) y las obras ya en biblioteca se reconectan
+  sin volver a copiarlas. La firma es distinta: hay que desinstalar
+  la de Keiyoushi (o la 1.6.2 anterior) antes de instalar esta.
+- **Icono**: logo oficial del sitio (`olympusxyz.com/olympus-logo-180.webp`)
+  en `src/main/res/mipmap-*/ic_launcher.png`.
 - **No se publica índice sin APK firmado real**: hasta correr el
   workflow de release, la rama `repo` no existe y la URL de arriba aún
   no sirve. Eso es honesto a propósito.

@@ -1,17 +1,18 @@
 {
-  "apk": "tachiyomi-es.olympus-v1.6.2-release.apk",
+  "apk": "tachiyomi-es.olympusscanlation-v1.6.1-release.apk",
   "baseUrl": "https://zonaolympus.unlimitedcalculators.com",
   "contentWarning": "MIXED",
   "lang": "es",
-  "name": "Olympus",
+  "name": "Olympus Scanlation",
   "nsfw": false,
-  "package": "eu.kanade.tachiyomi.extension.es.olympus",
+  "package": "eu.kanade.tachiyomi.extension.es.olympusscanlation",
   "publish": true,
   "searchStrategies": [
     "LOCAL_FILTER"
   ],
   "status": "publicada-probada-en-mihon",
-  "version": "1.6.2",
-  "versionCode": 2,
-  "versionName": "1.6.2"
+  "version": "1.6.1",
+  "versionCode": 1,
+  "versionId": 3,
+  "versionName": "1.6.1"
 }

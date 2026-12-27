@@ -15,7 +15,7 @@ Transformación (determinista, sin red):
 - Copia src/main/res/** a .../res/** si existe.
 - Genera build.gradle.kts con el DSL vigente:
     plugins { alias(kei.plugins.extension) }
-    keiyoushi { name; versionCode; contentWarning; source { name; lang; baseUrl } }
+    keiyoushi { name; versionCode; contentWarning; pkgName; source { name; lang; baseUrl; versionId } }
 - NO copia AndroidManifest.xml (lo genera el build de keiyoushi),
   ni tests, ni fixtures, ni extension.json.
 - Rechaza si encuentra un .har o patrones de cookie/token en el código.
@@ -53,6 +53,12 @@ def render_build_gradle(meta: dict) -> str:
     if version_code < 0:
         raise fail("versionCode debe ser >= 0")
     name = kotlin_string(str(meta["name"]))
+    version_id = int(meta.get("versionId", 1))
+    if version_id < 1:
+        raise fail("versionId debe ser >= 1")
+    pkg = str(meta.get("package", ""))
+    pkg_suffix = pkg.removeprefix("eu.kanade.tachiyomi.extension.")
+    pkg_line = f"    pkgName = {kotlin_string(pkg_suffix)}\n" if pkg_suffix and pkg_suffix != pkg else ""
     lang = kotlin_string(str(meta["lang"]))
     base_url = kotlin_string(str(meta["baseUrl"]).rstrip("/"))
     return f"""import io.github.keiyoushi.gradle.api.ContentWarning
@@ -65,10 +71,11 @@ keiyoushi {{
     name = {name}
     versionCode = {version_code}
     contentWarning = ContentWarning.{warning}
-    source {{
+{pkg_line}    source {{
         name = {name}
         lang = {lang}
         baseUrl = {base_url}
+        versionId = {version_id}
     }}
 }}
 """
