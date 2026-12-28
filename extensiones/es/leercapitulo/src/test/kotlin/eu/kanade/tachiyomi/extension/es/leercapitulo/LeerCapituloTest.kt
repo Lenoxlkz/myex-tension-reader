@@ -46,7 +46,7 @@ class LeerCapituloTest {
         val chapters = LeerCapituloParser.parseChapters(document)
         assertEquals(3, chapters.size)
         assertEquals("/leer/j7wa5id5bb/jujutsu-kaisen-fan-digital-colored-comic/14/", chapters.first().url)
-        assertEquals(14f, chapters.first().number, 0f)
+        assertEquals(14.0, chapters.first().number!!, 0.0)
         assertTrue(chapters.first().dateUpload > 0)
     }
 

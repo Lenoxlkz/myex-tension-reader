@@ -92,7 +92,7 @@ internal object LeerCapituloParser {
                 .find(name)
                 ?.groupValues
                 ?.get(1)
-                ?.toFloatOrNull() ?: -1f
+                ?.toDoubleOrNull()
             dateUpload =
                 dateFormat.tryParseDate(
                     row.selectFirst(".d")?.text(),
