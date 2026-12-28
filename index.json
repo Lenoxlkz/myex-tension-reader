@@ -10,6 +10,26 @@
   "extensionList": {
     "extensions": [
       {
+        "name": "LeerCapitulo",
+        "packageName": "eu.kanade.tachiyomi.extension.es.leercapitulo",
+        "resources": {
+          "apkUrl": "https://raw.githubusercontent.com/Lenoxlkz/myex-tension-reader/repo/apk/tachiyomi-es.leercapitulo-v1.6.1-release.apk",
+          "iconUrl": "https://raw.githubusercontent.com/Lenoxlkz/myex-tension-reader/repo/icon/eu.kanade.tachiyomi.extension.es.leercapitulo.png"
+        },
+        "extensionLib": "1.6",
+        "versionCode": 106001,
+        "versionName": "1.6.1",
+        "contentWarning": "SAFE",
+        "sources": [
+          {
+            "id": 5621901596522308538,
+            "name": "LeerCapitulo",
+            "language": "es",
+            "homeUrl": "https://www.leercapitulo.co"
+          }
+        ]
+      },
+      {
         "name": "ManhwaWeb",
         "packageName": "eu.kanade.tachiyomi.extension.es.manhwaweb",
         "resources": {
