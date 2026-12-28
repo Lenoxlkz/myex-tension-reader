@@ -43,8 +43,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 @Source
 abstract class LeerCapituloSource : KeiSource() {
-    override fun OkHttpClient.Builder.configureClient() =
-        rateLimit(3, 2.seconds) { it.host.endsWith(".t34798ndc.com") }
+    override fun OkHttpClient.Builder.configureClient() = rateLimit(3, 2.seconds) { it.host.endsWith(".t34798ndc.com") }
 
     override suspend fun getPopularMangaList(page: Int): MangasPage {
         val document = client.get(baseUrl, Fetch.DOCUMENT).asJsoup()
