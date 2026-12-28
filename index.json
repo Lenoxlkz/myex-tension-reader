@@ -13,12 +13,12 @@
         "name": "LeerCapitulo",
         "packageName": "eu.kanade.tachiyomi.extension.es.leercapitulo",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/Lenoxlkz/myex-tension-reader/repo/apk/tachiyomi-es.leercapitulo-v1.6.1-release.apk",
+          "apkUrl": "https://raw.githubusercontent.com/Lenoxlkz/myex-tension-reader/repo/apk/tachiyomi-es.leercapitulo-v1.6.2-release.apk",
           "iconUrl": "https://raw.githubusercontent.com/Lenoxlkz/myex-tension-reader/repo/icon/eu.kanade.tachiyomi.extension.es.leercapitulo.png"
         },
         "extensionLib": "1.6",
-        "versionCode": 106001,
-        "versionName": "1.6.1",
+        "versionCode": 106002,
+        "versionName": "1.6.2",
         "contentWarning": "SAFE",
         "sources": [
           {
