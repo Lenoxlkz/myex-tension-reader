@@ -35,11 +35,16 @@ import kotlin.time.Duration.Companion.seconds
  * agregados» del inicio; búsqueda y filtros solo en el catálogo
  * `/manga/?q=…` (el buscador del inicio no responde); detalle con
  * capítulos en la misma página; páginas en `#lcPages img[data-src]`.
- * El sitio limita a 1 petición cada 3 s: se respeta con rateLimit.
+ * Solo el lector está limitado: sus imágenes viven en el CDN
+ * `*.t34798ndc.com` y cargan progresivamente (unas 3-4 cada
+ * 2-3 s), así que el rate limit va solo para ese host. Portadas
+ * (`/covers/…` en el host del sitio), detalle y capítulos van
+ * sin límite artificial.
  */
 @Source
 abstract class LeerCapituloSource : KeiSource() {
-    override fun OkHttpClient.Builder.configureClient() = rateLimit(1, 3.seconds) { it.host == baseUrl.toHttpUrl().host }
+    override fun OkHttpClient.Builder.configureClient() =
+        rateLimit(3, 2.seconds) { it.host.endsWith(".t34798ndc.com") }
 
     override suspend fun getPopularMangaList(page: Int): MangasPage {
         val document = client.get(baseUrl, Fetch.DOCUMENT).asJsoup()
