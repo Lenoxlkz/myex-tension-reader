@@ -1,5 +1,5 @@
 {
-  "apk": "tachiyomi-es.leercapitulo-v1.6.1-release.apk",
+  "apk": "tachiyomi-es.leercapitulo-v1.6.2-release.apk",
   "baseUrl": "https://www.leercapitulo.co",
   "contentWarning": "SAFE",
   "lang": "es",
@@ -11,8 +11,8 @@
     "HTML"
   ],
   "status": "publicada-pendiente-prueba-en-mihon",
-  "version": "1.6.1",
-  "versionCode": 1,
+  "version": "1.6.2",
+  "versionCode": 2,
   "versionId": 1,
-  "versionName": "1.6.1"
+  "versionName": "1.6.2"
 }
